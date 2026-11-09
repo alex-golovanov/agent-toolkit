@@ -8,7 +8,8 @@ installation is required when Python 3.11+ and Caddy 2 are already available.
 
 The service setup writes the Caddyfile into the library and a user LaunchAgent plist into
 `~/Library/LaunchAgents`. It binds Caddy to `127.0.0.1:8788` and serves only the library's `public`
-tree. It does not start the service or add the skill to an agent automatically.
+tree. It does not start the service or add the skill to an agent automatically. The LaunchAgent
+starts Caddy through a clean environment so unrelated user-session credentials are not inherited.
 
 From the Agent Toolkit repository root:
 
@@ -68,5 +69,6 @@ catalog it started with. The publisher also works manually without the skill.
 If the exact preview URL stops responding, inspect the LaunchAgent and logs, then restart it with
 `launchctl kickstart -k` as above. If the LaunchAgent was removed from the current login session,
 run the `bootstrap` command again. The published snapshots remain on disk while the server is
-stopped. For a new port or library location, create a reviewed configuration change rather than
-overwriting an existing one silently.
+stopped. For a new port or library location, create a reviewed configuration change. The setup
+script refuses to overwrite a differing config unless `--replace` is passed; reload the LaunchAgent
+after an approved replacement.

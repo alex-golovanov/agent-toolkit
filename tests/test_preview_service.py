@@ -31,7 +31,8 @@ class ServiceSetupTests(unittest.TestCase):
         self.assertIn(str(root.resolve() / "public"), config)
         self.assertNotIn("browse", config)
         self.assertIn("respond @hidden 404", config)
-        self.assertEqual(service["ProgramArguments"][0], str(self.binary))
+        self.assertEqual(service["ProgramArguments"][:2], ["/usr/bin/env", "-i"])
+        self.assertIn(str(self.binary), service["ProgramArguments"])
         self.assertEqual(service["WorkingDirectory"], str(root.resolve()))
         self.assertTrue(service["RunAtLoad"])
         self.assertTrue(service["KeepAlive"])
@@ -45,6 +46,8 @@ class ServiceSetupTests(unittest.TestCase):
         Path(result["caddyfile"]).write_text("custom config", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "differs"):
             setup_service.setup(root, 8788, self.binary, agents)
+        setup_service.setup(root, 8788, self.binary, agents, replace=True)
+        self.assertIn("bind 127.0.0.1", Path(result["caddyfile"]).read_text())
 
     def test_requires_existing_executable_caddy(self):
         with self.assertRaisesRegex(ValueError, "already be installed"):

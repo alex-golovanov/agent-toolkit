@@ -15,12 +15,15 @@ DEFAULT_PORT = 8788
 LABEL = "local.preview-library"
 
 
-def _write_new_or_identical(path: Path, content: bytes) -> None:
+def _write_new_or_identical(path: Path, content: bytes, replace: bool) -> None:
     if path.exists():
-        if path.read_bytes() != content:
+        if path.read_bytes() == content:
+            return
+        if not replace:
             raise ValueError(f"existing configuration differs: {path}")
-        return
-    path.write_bytes(content)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_bytes(content)
+    os.replace(temporary, path)
 
 
 def setup(
@@ -28,6 +31,7 @@ def setup(
     port: int = DEFAULT_PORT,
     caddy_path: str | Path | None = None,
     launch_agents_dir: str | Path | None = None,
+    replace: bool = False,
 ) -> dict[str, str]:
     if not 1 <= port <= 65535:
         raise ValueError("port must be between 1 and 65535")
@@ -65,6 +69,10 @@ http://127.0.0.1:{port} {{
     service = {
         "Label": LABEL,
         "ProgramArguments": [
+            "/usr/bin/env",
+            "-i",
+            f"HOME={Path.home()}",
+            "PATH=/usr/bin:/bin",
             selected_caddy,
             "run",
             "--config",
@@ -79,8 +87,8 @@ http://127.0.0.1:{port} {{
         "StandardOutPath": str(logs / "server.out.log"),
         "StandardErrorPath": str(logs / "server.err.log"),
     }
-    _write_new_or_identical(config, caddyfile.encode("utf-8"))
-    _write_new_or_identical(plist, plistlib.dumps(service, sort_keys=True))
+    _write_new_or_identical(config, caddyfile.encode("utf-8"), replace)
+    _write_new_or_identical(plist, plistlib.dumps(service, sort_keys=True), replace)
     return {
         "library_root": str(root),
         "caddyfile": str(config),
@@ -95,6 +103,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--caddy", type=Path)
     parser.add_argument("--launch-agents-dir", type=Path)
+    parser.add_argument("--replace", action="store_true", help="replace existing generated config")
     arguments = parser.parse_args()
     try:
         result = setup(
@@ -102,6 +111,7 @@ def main() -> int:
             arguments.port,
             arguments.caddy,
             arguments.launch_agents_dir,
+            arguments.replace,
         )
     except (OSError, ValueError) as error:
         parser.error(str(error))
