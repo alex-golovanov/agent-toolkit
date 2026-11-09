@@ -38,6 +38,8 @@ def _source(path: str | Path, root: Path) -> Path:
             for name in [*dirs, *files]:
                 if (Path(current) / name).is_symlink():
                     raise ValueError("bundle contains a symlink")
+                if name.startswith("."):
+                    raise ValueError("bundle contains a hidden file or directory")
     elif not source.is_file() or source.suffix.lower() not in {".html", ".htm"}:
         raise ValueError("source must be an HTML file or a directory containing index.html")
     return source
@@ -54,6 +56,8 @@ def _copy_source(source: Path, stage: Path) -> None:
         for name in [*dirs, *files]:
             if (here / name).is_symlink():
                 raise ValueError("bundle contains a symlink")
+            if name.startswith("."):
+                raise ValueError("bundle contains a hidden file or directory")
         for name in files:
             shutil.copy2(here / name, destination / name, follow_symlinks=False)
 
@@ -110,9 +114,11 @@ def publish(
     document_root = root / "public" / "p" / project / document
     versions = document_root / "v"
     versions.mkdir(parents=True, exist_ok=True)
+    staging_root = root / ".staging"
+    staging_root.mkdir(parents=True, exist_ok=True)
     revision = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     revision += "-" + secrets.token_hex(3)
-    stage = Path(tempfile.mkdtemp(prefix=".staging-", dir=document_root))
+    stage = Path(tempfile.mkdtemp(prefix="publish-", dir=staging_root))
     final = versions / revision
     try:
         _copy_source(selected, stage)

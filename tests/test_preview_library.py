@@ -56,6 +56,7 @@ class PreviewLibraryTests(unittest.TestCase):
         result = preview_library.publish(source, "project", "bundle", self.root, 8788)
         published = self.root / "public/p/project/bundle/v" / result["revision"]
         self.assertEqual((published / "assets/shape.svg").read_text(), "<svg></svg>")
+        self.assertEqual(list((self.root / ".staging").iterdir()), [])
         (source / "assets/outside").symlink_to(self.base / "elsewhere")
         with self.assertRaisesRegex(ValueError, "symlink"):
             preview_library.publish(source, "project", "bundle", self.root, 8788)
@@ -63,6 +64,10 @@ class PreviewLibraryTests(unittest.TestCase):
             (self.root / "public/p/project/bundle/latest").readlink(),
             Path("v") / result["revision"],
         )
+        (source / "assets/outside").unlink()
+        (source / ".env").write_text("private", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "hidden"):
+            preview_library.publish(source, "project", "bundle", self.root, 8788)
 
     def test_rejects_invalid_slugs_and_missing_index(self):
         source = self.base / "source.html"

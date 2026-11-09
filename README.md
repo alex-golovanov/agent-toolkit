@@ -4,12 +4,21 @@
 
 Reusable skills and plugins maintained by Alex Golovanov. **Style Skills — English** measures a
 writing voice and helps draft or revise text against that profile. **BB Auto Compact** schedules
-native Codex compaction across eligible BB conversations.
+native Codex compaction across eligible BB conversations. **Preview Library** gives HTML documents
+stable local URLs independent of the agent harness that created them.
 
 | Package                                                     | Capabilities                                         | Runtime                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
 | [Style Skills](plugins/style-skills/README.md)              | Profile an English voice; write and check drafts     | Python 3.11+, standard library only               |
 | [BB Auto Compact](plugins/bb-plugin-auto-compact/README.md) | Global or selected idle compaction for Codex threads | BB, existing Codex setup; no package dependencies |
+| [Preview Library](skills/preview-library/README.md)         | Durable local HTML previews across harnesses         | Python 3.11+, existing Caddy 2, macOS launchd     |
+
+## Preview Library
+
+The [preview-library skill](skills/preview-library/SKILL.md) publishes immutable HTML snapshots
+through one macOS-managed static server. BB, Codex Harness, and manual workflows use the same
+publisher; the server does not belong to any agent session. Setup, registration, recovery, and
+local-only access details are in the [Preview Library guide](skills/preview-library/README.md).
 
 ## BB Auto Compact · start here
 
