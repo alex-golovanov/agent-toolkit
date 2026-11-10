@@ -7,6 +7,10 @@ writing voice and helps draft or revise text against that profile. **BB Auto Com
 native Codex compaction across eligible BB conversations. **Preview Library** gives HTML documents
 stable local URLs independent of the agent harness that created them.
 
+[Square Tab Close](plugins/bb-plugin-square-tab-close/README.md) keeps BB panel-tab icons on the
+left and square close buttons on the right, with equal padding and larger touch targets. It replaces
+Tab Close Right and uses BB's existing build tools without adding package dependencies.
+
 | Package                                                     | Capabilities                                         | Runtime                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
 | [Style Skills](plugins/style-skills/README.md)              | Profile an English voice; write and check drafts     | Python 3.11+, standard library only               |

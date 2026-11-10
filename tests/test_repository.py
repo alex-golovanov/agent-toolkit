@@ -113,6 +113,24 @@ class RepositoryTests(unittest.TestCase):
         )
         self.assertTrue(any("skill injection" in error for error in validator.validate(self.root)))
 
+    def test_bb_frontend_entry_is_checked(self):
+        path = "plugins/bb-plugin-square-tab-close/package.json"
+        self.update_json(path, lambda data: data["bb"].update(app="./missing.js"))
+        self.assertTrue(any("app entry" in error for error in validator.validate(self.root)))
+        self.update_json(path, lambda data: data["bb"].update(app="./../../outside.js"))
+        self.assertTrue(any("escapes" in error for error in validator.validate(self.root)))
+
+    def test_square_tab_close_runs_after_relocation(self):
+        plugin = self.root / "plugins/bb-plugin-square-tab-close"
+        result = subprocess.run(
+            ["node", "--test", *map(str, sorted((plugin / "test").glob("*.test.js")))],
+            cwd=plugin,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_bb_plugin_runs_after_relocation(self):
         plugin = self.root / "plugins/bb-plugin-auto-compact"
         result = subprocess.run(

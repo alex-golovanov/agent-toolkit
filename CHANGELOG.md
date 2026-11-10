@@ -7,6 +7,9 @@ schemas change when measurement compatibility changes.
 
 ### Added
 
+- Square Tab Close 0.1.0: right-side panel-tab close buttons with equal padding and explicit square
+  dimensions, persistent left icons, larger square touch controls, and isolated regression checks.
+
 - BB Auto Compact 0.3.0: all Codex models and speeds, including Sol and Astra, preserving each
   conversation's execution settings. Status now exposes model and speed.
 

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Square Tab Close regression fixture</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 24px;
+        background: light-dark(#fafafa, #191919);
+        color: light-dark(#222, #eee);
+      }
+      h1 {
+        font-size: 16px;
+      }
+      p {
+        font-size: 13px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: transparent;
+      }
+      [data-testid="secondary-panel-tab-strip"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 0;
+      }
+      [data-tab-pill] {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        border-radius: 6px;
+      }
+      [data-tab-pill]:has([aria-pressed="true"]) {
+        background: light-dark(#ddd, #444);
+      }
+      [data-tab-pill]:hover {
+        background: light-dark(#e7e7e7, #393939);
+      }
+      [data-tab-pill] > button[aria-pressed] {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px 0 6px;
+        min-width: 0;
+      }
+      [data-leading] {
+        display: inline-flex;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+      }
+      [data-title] {
+        max-width: 180px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 12px;
+      }
+      [data-tab-pill-close] {
+        position: absolute;
+        left: 6px;
+        top: 50%;
+        translate: 0 -50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 28px;
+        min-height: 28px;
+        padding: 2px;
+        box-sizing: border-box;
+        border-radius: 4px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      [data-tab-pill-close]:hover {
+        background: light-dark(#c4c4c4, #555);
+      }
+      [data-tab-pill-close]:focus-visible {
+        outline: 1px solid light-dark(#805500, #e6c980);
+      }
+      [data-tab-pill-close] [data-icon-root] {
+        width: 12px;
+        height: 12px;
+      }
+      [data-tab-pill]:hover [data-leading],
+      [data-tab-pill]:focus-within [data-leading] {
+        opacity: 0;
+      }
+      #outside {
+        position: static;
+        translate: none;
+        width: auto;
+        margin-top: 12px;
+        height: 28px;
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #narrow {
+        max-width: 120px;
+      }
+      #narrow > button[aria-pressed] {
+        max-width: 120px;
+        box-sizing: border-box;
+      }
+      @media (hover: none) {
+        [data-tab-pill-close] {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Square Tab Close</h1>
+    <p>Synthetic BB tab markers with inherited rectangular sizing; no live application data.</p>
+    <div data-testid="secondary-panel-tab-strip">
+      <div data-tab-pill id="active">
+        <button type="button" aria-pressed="true">
+          <span data-leading>◉</span><span data-title>Search results</span>
+        </button>
+        <button type="button" aria-label="Close active tab" data-tab-pill-close>
+          <svg
+            data-icon-root
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div data-tab-pill id="inactive">
+        <button type="button" aria-pressed="false">
+          <span data-leading>◈</span><span data-title>Reference document</span>
+        </button>
+        <button type="button" aria-label="Close inactive tab" data-tab-pill-close>
+          <svg
+            data-icon-root
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div data-tab-pill id="narrow">
+        <button type="button" aria-pressed="false">
+          <span data-leading>◉</span><span data-title>A long page title that must truncate</span>
+        </button>
+        <button type="button" aria-label="Close narrow tab" data-tab-pill-close>
+          <svg
+            data-icon-root
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div data-tab-pill id="fixed">
+        <button type="button" aria-pressed="false">
+          <span data-leading>ⓘ</span><span data-title>Info</span>
+        </button>
+      </div>
+    </div>
+    <button type="button" id="outside" data-tab-pill-close>Unrelated close control</button>
+    <p id="clicks">Close calls: 0</p>
+    <script type="module">
+      import { mountStyle } from "../src/mount.js";
+      const controller = new AbortController();
+      window.fixtureDispose = mountStyle(document, controller.signal);
+      window.closeCalls = 0;
+      document.querySelectorAll("[data-testid] [data-tab-pill-close]").forEach((button) => {
+        button.addEventListener("click", () => {
+          window.closeCalls += 1;
+          document.querySelector("#clicks").textContent = `Close calls: ${window.closeCalls}`;
+        });
+      });
+      window.fixtureReady = true;
+    </script>
+  </body>
+</html>

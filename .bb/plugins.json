@@ -6,6 +6,10 @@
     {
       "name": "bb-plugin-auto-compact",
       "source": "./plugins/bb-plugin-auto-compact"
+    },
+    {
+      "name": "bb-plugin-square-tab-close",
+      "source": "./plugins/bb-plugin-square-tab-close"
     }
   ]
 }

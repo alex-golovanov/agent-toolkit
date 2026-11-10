@@ -1,0 +1,26 @@
+{
+  "name": "bb-plugin-square-tab-close",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Square right-side close buttons with persistent left icons in BB panel tabs.",
+  "license": "MIT",
+  "engines": {
+    "bb": ">=0.49.0 <0.50.0",
+    "bbPluginSdk": ">=0.6.132 <0.7.0"
+  },
+  "scripts": {
+    "build": "bb plugin build .",
+    "test": "node --test test/*.test.js"
+  },
+  "bb": {
+    "name": "Square Tab Close",
+    "description": "Keep panel-tab icons on the left and close buttons square on the right.",
+    "branding": {
+      "icon": "X"
+    },
+    "server": "./server.js",
+    "app": "./app.js",
+    "skills": []
+  }
+}
