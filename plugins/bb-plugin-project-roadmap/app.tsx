@@ -45,22 +45,22 @@ function SidebarBar() {
         navigate.toPluginPanel(panelPath);
       }}
     >
-      <span className="roadmap-sidebar-line">
-        <span className="roadmap-sidebar-labels">
-          <span className="roadmap-sidebar-title">
-            {data.kind === "ready" ? data.roadmap.title : "Roadmap"}
-          </span>
-          <span className="roadmap-sidebar-caption">{caption}</span>
+      <span className="roadmap-sidebar-labels">
+        <span className="roadmap-sidebar-title">
+          {data.kind === "ready" ? data.roadmap.title : "Roadmap"}
         </span>
-        <span aria-hidden="true">↗</span>
+        <span className="roadmap-sidebar-caption">{caption}</span>
       </span>
-      {description && (
-        <span className="roadmap-segments" aria-hidden="true">
-          {description.stages.map(({ stage, state }) => (
-            <span key={stage.id} data-progress={state} />
-          ))}
-        </span>
-      )}
+      <span className="roadmap-sidebar-trailing" aria-hidden="true">
+        {description && (
+          <span className="roadmap-sidebar-stages">
+            {description.stages.map(({ stage, state }) => (
+              <span key={stage.id} className="roadmap-sidebar-stage" data-progress={state} />
+            ))}
+          </span>
+        )}
+        <span className="roadmap-sidebar-chevron" />
+      </span>
     </button>,
     host,
   );
