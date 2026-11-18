@@ -10,7 +10,7 @@
     "test": "bun test --parallel=3 --timeout=15000"
   },
   "engines": {
-    "bb": ">=0.49.0 <0.50.0",
+    "bb": ">=0.49.0",
     "bbPluginSdk": ">=0.6.132 <0.7.0"
   },
   "bb": {

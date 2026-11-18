@@ -6,9 +6,10 @@ and advance after the milestone’s checks pass.
 
 ## Configuration
 
-Use BB 0.49.x with the bundled Thread list organized by project. The sidebar adapter follows that
-version’s packaged project-header markers. Other list layouts can open the dashboard from **Project
-Roadmap** in navigation.
+Use BB 0.49.0 or later with Plugin SDK 0.6.132 through 0.6.x. Organize the bundled Thread list by
+project to see the milestone bar. The bar depends on BB’s project-header markup and may need an
+update if that markup changes. The dashboard is also available from **Project Roadmap** in
+navigation.
 
 Set **Project**, **Local checkout environment ID**, and **Roadmap Markdown path** in the plugin’s
 settings. Choose a ready checkout of the same project on the primary BB machine. The Markdown path

@@ -11,9 +11,9 @@ px target with a 20 px icon and 8 px padding.
 
 ## Compatibility
 
-Targets BB 0.49.x and Plugin SDK 0.6.132–0.6.x. Uses internal DOM markers, not a stable tab-layout
-API; future BB layout changes may require an update. No accounts, network calls, paid models,
-package dependencies, or server services. The frontend uses BB's supplied SDK runtime.
+Requires BB 0.49.0 or later and Plugin SDK 0.6.132 through 0.6.x. The stylesheet depends on BB's
+internal tab markers and may need an update if the layout changes. No accounts, network calls, paid
+models, package dependencies, or server services. The frontend uses BB's supplied SDK runtime.
 
 This replaces **Tab Close Right**. Enable only one of the two plugins so each layout has one owner.
 
