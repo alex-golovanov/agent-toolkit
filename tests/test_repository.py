@@ -120,6 +120,14 @@ class RepositoryTests(unittest.TestCase):
         self.update_json(path, lambda data: data["bb"].update(app="./../../outside.js"))
         self.assertTrue(any("escapes" in error for error in validator.validate(self.root)))
 
+    def test_bb_ui_plugins_use_app_minimum_and_sdk_compatibility_range(self):
+        for plugin_id in ("project-roadmap", "square-tab-close"):
+            with self.subTest(plugin=plugin_id):
+                path = self.root / "plugins" / f"bb-plugin-{plugin_id}" / "package.json"
+                engines = json.loads(path.read_text(encoding="utf-8"))["engines"]
+                self.assertRegex(engines["bb"], r"\A>=\d+\.\d+\.\d+\Z")
+                self.assertRegex(engines["bbPluginSdk"], r"\A>=\d+\.\d+\.\d+ <\d+\.\d+\.\d+\Z")
+
     def test_square_tab_close_runs_after_relocation(self):
         plugin = self.root / "plugins/bb-plugin-square-tab-close"
         result = subprocess.run(
