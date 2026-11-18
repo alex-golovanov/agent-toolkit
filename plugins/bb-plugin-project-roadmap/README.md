@@ -1,0 +1,76 @@
+# Project Roadmap
+
+Project Roadmap puts the current milestone and stage progress under the configured project in BB’s
+sidebar. Open the bar to see the work queue, open a linked BB thread or a draft, record evidence,
+and advance after the milestone’s checks pass.
+
+## Configuration
+
+Use BB 0.49.x with the bundled Thread list organized by project. The sidebar adapter follows that
+version’s packaged project-header markers. Other list layouts can open the dashboard from **Project
+Roadmap** in navigation.
+
+Set **Project**, **Local checkout environment ID**, and **Roadmap Markdown path** in the plugin’s
+settings. Choose a ready checkout of the same project on the primary BB machine. The Markdown path
+is relative to the checkout. Use a persistent checkout for the long-lived roadmap.
+
+## Roadmap document
+
+Put one fenced `json` block between the following marker lines in a Git-tracked Markdown document.
+Record task outcomes in BB or edit the block in the checkout. **Refresh** reads changes made outside
+the dashboard.
+
+````markdown
+<!-- bb-project-roadmap:start -->
+
+```json
+{
+  "schemaVersion": 1,
+  "title": "Migration",
+  "current": "1.1",
+  "updatedAt": "2026-11-18",
+  "stages": [
+    {
+      "id": "1",
+      "title": "Storage",
+      "milestones": [
+        {
+          "id": "1.1",
+          "title": "Restore rehearsal",
+          "activity": "Verification",
+          "summary": "Verify that a restored copy loads.",
+          "tasks": [
+            {
+              "id": "restore",
+              "title": "Open the restored copy",
+              "acceptance": "Open the copy and compare the required records.",
+              "environment": "Local fixture",
+              "sources": [{ "label": "Restore checklist", "path": "docs/restore.md" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+<!-- bb-project-roadmap:end -->
+````
+
+Stage, milestone, and task IDs are ordered and unique within each type. `current` identifies a
+milestone, or is `null` for a complete roadmap. A task can include a BB `threadId`. A source can
+include a one-based `line` and an immutable Git `ref`. Reads and saves use the configured checkout.
+BB guards saves with the file revision and keeps the surrounding Markdown and history intact.
+
+## Build and verify
+
+From this plugin directory, use the installed BB and Bun runtimes.
+
+```sh
+bun run test ./test/roadmap.test.ts
+bb plugin build .
+```
+
+Installing the local path and setting the project changes the live BB setup. The plugin uses BB’s
+supplied runtime and has no package dependencies.

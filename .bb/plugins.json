@@ -10,6 +10,10 @@
     {
       "name": "bb-plugin-square-tab-close",
       "source": "./plugins/bb-plugin-square-tab-close"
+    },
+    {
+      "name": "bb-plugin-project-roadmap",
+      "source": "./plugins/bb-plugin-project-roadmap"
     }
   ]
 }
