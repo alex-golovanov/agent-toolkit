@@ -46,12 +46,14 @@ function SidebarBar() {
       }}
     >
       <span className="roadmap-sidebar-line">
-        <span className="roadmap-sidebar-title">
-          {data.kind === "ready" ? data.roadmap.title : "Roadmap"}
+        <span className="roadmap-sidebar-labels">
+          <span className="roadmap-sidebar-title">
+            {data.kind === "ready" ? data.roadmap.title : "Roadmap"}
+          </span>
+          <span className="roadmap-sidebar-caption">{caption}</span>
         </span>
         <span aria-hidden="true">↗</span>
       </span>
-      <span className="roadmap-sidebar-caption">{caption}</span>
       {description && (
         <span className="roadmap-segments" aria-hidden="true">
           {description.stages.map(({ stage, state }) => (
