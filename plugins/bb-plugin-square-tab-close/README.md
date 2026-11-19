@@ -10,6 +10,8 @@ px target with a 20 px icon and 8 px padding.
 - Tabs without close buttons and controls outside the right-panel tab strip are unaffected.
 - Right-click a panel tab and choose **Close all tabs** to close all closable tabs across its split
   panes. The same action is available in the command palette on supported BB versions.
+- While a tab menu is open in desktop BB, the native page area is hidden so the whole menu is
+  clickable. The page area returns when the menu closes.
 
 ## Compatibility
 
