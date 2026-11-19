@@ -8,6 +8,8 @@ px target with a 20 px icon and 8 px padding.
 - Touch close buttons stay visible without hover. Space is reserved so labels do not jump.
 - Colors, rounded corners, focus rings, tab data, close handlers, and dragging remain owned by BB.
 - Tabs without close buttons and controls outside the right-panel tab strip are unaffected.
+- Right-click a panel tab and choose **Close all tabs** to close all closable tabs across its split
+  panes. The same action is available in the command palette on supported BB versions.
 
 ## Compatibility
 
