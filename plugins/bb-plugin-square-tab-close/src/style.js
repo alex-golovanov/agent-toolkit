@@ -1,14 +1,6 @@
 // Right-side placement adapted from Tab Close Right (MIT), copyright 2026 brzvsk.
 // See ../LICENSE and the collection's THIRD_PARTY.md for provenance.
 export const styles = `
-/* BB measures this element to size the native view, which stacks above DOM menus. */
-html:has(> head > style[data-square-tab-close="native"]):has(
-  [role="menu"][aria-label$=" tab actions"][data-state="open"]
-)
-  [data-app-browser] > .relative.min-h-0.flex-1:last-child {
-  display: none !important;
-}
-
 [data-testid="secondary-panel-tab-strip"] [data-tab-pill]:has(> [data-tab-pill-close]) {
   --square-tab-close-size: 20px;
   --square-tab-close-padding: 4px;
