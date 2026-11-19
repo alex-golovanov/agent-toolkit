@@ -3,7 +3,7 @@ import { styles } from "./style.js";
 export function mountStyle(doc, signal) {
   if (signal.aborted) return () => {};
   const style = doc.createElement("style");
-  style.dataset.squareTabClose = doc.defaultView?.bbDesktop?.browser ? "native" : "";
+  style.dataset.squareTabClose = "";
   style.textContent = styles;
   doc.head.append(style);
   const dispose = () => {
