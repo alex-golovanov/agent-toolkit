@@ -1,13 +1,12 @@
 import {
   experimental_FileLink as FileLink,
   experimental_useRpcMutation,
-  experimental_useRpcQuery,
   UrlLink,
   useBbNavigate,
   useSdk,
 } from "@get-bb/plugin-sdk/app";
 import { useEffect, useState, type FormEvent } from "react";
-import { contract, panelPath, type Snapshot } from "./contract";
+import { additionalPanelPath, contract, panelPath, type Snapshot } from "./contract";
 import {
   canAdvance,
   describeRoadmap,
@@ -19,6 +18,7 @@ import {
   type Task,
 } from "./roadmap";
 import type { Revision } from "./roadmapStore";
+import { useRoadmaps, type RoadmapEntry } from "./useRoadmaps";
 
 function SourceLinks({ items, environmentId }: { items: Source[]; environmentId: string }) {
   if (!items.length) return null;
@@ -294,14 +294,40 @@ function Advance({
   );
 }
 
-export function Dashboard({ subPath }: { subPath: string }) {
-  const query = experimental_useRpcQuery({ contract, method: "status", input: null });
+export function Dashboard({
+  subPath,
+  path = panelPath,
+}: {
+  subPath: string;
+  path?: RoadmapEntry["path"];
+}) {
+  const entries = useRoadmaps();
+  const [primaryRoadmap, additionalRoadmap] = entries;
+  const query = path === additionalPanelPath ? additionalRoadmap.query : primaryRoadmap.query;
   const navigate = useBbNavigate();
   const data = query.data;
+  const navigation = (additionalRoadmap.projectId || path === additionalPanelPath) && (
+    <nav className="roadmap-switcher" aria-label="Roadmaps">
+      {entries.map((entry) => (
+        <button
+          key={entry.path}
+          className="roadmap-button"
+          type="button"
+          aria-pressed={entry.path === path}
+          onClick={() => {
+            if (entry.path !== path) navigate.toPluginPanel(entry.path);
+          }}
+        >
+          {entry.title}
+        </button>
+      ))}
+    </nav>
+  );
   if (!data || data.kind !== "ready") {
     const loading = !data && !query.error;
     return (
       <main className="roadmap-dashboard">
+        {navigation}
         <h1>{loading ? "Loading roadmap…" : "Status unavailable"}</h1>
         {data?.kind === "unavailable" && <p>{data.message}</p>}
         {!loading && (
@@ -331,6 +357,7 @@ export function Dashboard({ subPath }: { subPath: string }) {
 
   return (
     <main className="roadmap-dashboard">
+      {navigation}
       <div className="roadmap-heading">
         <div>
           <h1>{roadmap.title}</h1>
@@ -353,7 +380,7 @@ export function Dashboard({ subPath }: { subPath: string }) {
             type="button"
             data-progress={state}
             aria-pressed={item.id === stage.id}
-            onClick={() => navigate.toPluginPanel(panelPath, { subPath: item.id })}
+            onClick={() => navigate.toPluginPanel(path, { subPath: item.id })}
           >
             <span>
               <b>{item.id}</b> {item.title}

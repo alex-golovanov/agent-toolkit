@@ -1,54 +1,32 @@
-import {
-  definePluginApp,
-  experimental_usePluginId,
-  experimental_useRpcQuery,
-  useBbNavigate,
-} from "@get-bb/plugin-sdk/app";
+import { definePluginApp, experimental_usePluginId, useBbNavigate } from "@get-bb/plugin-sdk/app";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { contract, panelPath } from "./src/contract";
+import { additionalPanelPath, panelPath } from "./src/contract";
 import { Dashboard } from "./src/Dashboard";
 import { describeRoadmap } from "./src/roadmap";
 import { mountAfterProjectHeader } from "./src/sidebarMount";
+import { useRoadmaps, type RoadmapEntry } from "./src/useRoadmaps";
 import "./app.css";
 
-function SidebarBar() {
-  const query = experimental_useRpcQuery({ contract, method: "status", input: null });
-  const data = query.data;
-  const projectId = data?.kind === "ready" ? data.revision.projectId : data?.projectId;
-  const pluginId = experimental_usePluginId();
+function SidebarBar({ entry: { path, title, query } }: { entry: RoadmapEntry }) {
   const navigate = useBbNavigate();
-  const [host, setHost] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!projectId) {
-      setHost(null);
-      return;
-    }
-    const { mount, dispose } = mountAfterProjectHeader(document, projectId, pluginId);
-    setHost(mount);
-    return dispose;
-  }, [projectId, pluginId]);
-
-  if (!host || !data) return null;
-  const description = data.kind === "ready" && !query.error ? describeRoadmap(data.roadmap) : null;
+  const data = query.data;
+  const description = data?.kind === "ready" && !query.error ? describeRoadmap(data.roadmap) : null;
   const phase = description?.active?.id;
   const caption = [phase, description?.status ?? "Status unavailable"].filter(Boolean).join(" · ");
 
-  return createPortal(
+  return (
     <button
       className="roadmap-sidebar-bar"
       type="button"
-      aria-label={`Open migration dashboard, ${caption}${description ? `, ${description.stages.map(({ stage, state }) => `${stage.title} ${state}`).join(", ")}` : ""}`}
+      aria-label={`Open ${title} dashboard, ${caption}${description ? `, ${description.stages.map(({ stage, state }) => `${stage.title} ${state}`).join(", ")}` : ""}`}
       onClick={() => {
         void query.refetch();
-        navigate.toPluginPanel(panelPath);
+        navigate.toPluginPanel(path);
       }}
     >
       <span className="roadmap-sidebar-labels">
-        <span className="roadmap-sidebar-title">
-          {data.kind === "ready" ? data.roadmap.title : "Roadmap"}
-        </span>
+        <span className="roadmap-sidebar-title">{title}</span>
         <span className="roadmap-sidebar-caption">{caption}</span>
       </span>
       <span className="roadmap-sidebar-trailing" aria-hidden="true">
@@ -61,7 +39,32 @@ function SidebarBar() {
         )}
         <span className="roadmap-sidebar-chevron" />
       </span>
-    </button>,
+    </button>
+  );
+}
+
+function SidebarBars() {
+  const entries = useRoadmaps();
+  const [primary, additional] = entries;
+  const projectId = primary.projectId ?? additional.projectId;
+  const pluginId = experimental_usePluginId();
+  const [host, setHost] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!projectId) {
+      setHost(null);
+      return;
+    }
+    const { mount, dispose } = mountAfterProjectHeader(document, projectId, pluginId);
+    setHost(mount);
+    return dispose;
+  }, [projectId, pluginId]);
+
+  if (!host || !projectId) return null;
+  return createPortal(
+    entries
+      .filter((entry) => entry.projectId === projectId)
+      .map((entry) => <SidebarBar key={entry.path} entry={entry} />),
     host,
   );
 }
@@ -74,5 +77,13 @@ export default definePluginApp((app) => {
     icon: "ListChecks",
     component: Dashboard,
   });
-  app.slots.experimental_appOverlay({ id: "project-sidebar-bar", component: SidebarBar });
+  app.slots.navPanel({
+    id: additionalPanelPath,
+    path: additionalPanelPath,
+    title: "Project Roadmap",
+    icon: "ListChecks",
+    experimental_hideFromNavigation: true,
+    component: ({ subPath }) => <Dashboard subPath={subPath} path={additionalPanelPath} />,
+  });
+  app.slots.experimental_appOverlay({ id: "project-sidebar-bar", component: SidebarBars });
 });

@@ -15,6 +15,10 @@ Set **Project**, **Local checkout environment ID**, and **Roadmap Markdown path*
 settings. Choose a ready checkout of the same project on the primary BB machine. The Markdown path
 is relative to the checkout. Use a persistent checkout for the long-lived roadmap.
 
+To show a second roadmap for the same project, also set **Additional roadmap environment ID** and
+**Additional roadmap Markdown path**. Select either bar under the project header, or switch roadmaps
+in the dashboard. Each roadmap opens its own stages and saves results to its own document.
+
 ## Roadmap document
 
 Put one fenced `json` block between the following marker lines in a Git-tracked Markdown document.
