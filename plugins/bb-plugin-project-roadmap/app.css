@@ -187,6 +187,18 @@
   margin-block: 1.125rem 1.25rem;
 }
 
+.roadmap-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.roadmap-switcher button[aria-pressed="true"] {
+  border-color: var(--ring);
+  background: var(--accent);
+}
+
 .roadmap-stages button {
   display: grid;
   gap: 0.25rem;

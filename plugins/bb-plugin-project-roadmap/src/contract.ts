@@ -8,10 +8,15 @@ import {
   token,
   type Roadmap,
 } from "./roadmap";
-import type { Revision } from "./roadmapStore";
+import type { Revision, RoadmapSelection } from "./roadmapStore";
 
-export const statusTag = "roadmap";
 export const panelPath = "roadmap";
+export const additionalPanelPath = "additional-roadmap";
+
+export function statusTag(selection: RoadmapSelection) {
+  return selection === "additional" ? "roadmap:additional" : "roadmap";
+}
+
 export type Snapshot =
   | { kind: "unavailable"; projectId: string | null; message: string }
   | { kind: "ready"; revision: Revision; roadmap: Roadmap };
@@ -61,13 +66,20 @@ export function documentPath(value: unknown) {
   return path;
 }
 
+function roadmapSelection(value: unknown): RoadmapSelection {
+  if (value === null || value === "additional") return value;
+  throw new InvalidRoadmap("Unknown roadmap selection.");
+}
+
 function revision(value: unknown): Revision {
   const item = object(value);
+  const selection = roadmapSelection(item.roadmap ?? null);
   return {
     projectId: projectId(item.projectId),
     environmentId: environmentId(item.environmentId),
     documentPath: documentPath(item.documentPath),
     sha256: token(item.sha256, "a document revision", /^[a-f0-9]{64}$/),
+    ...(selection ? { roadmap: selection } : {}),
   };
 }
 
@@ -96,7 +108,11 @@ const empty = schema((value) => {
 });
 
 export const contract = {
-  status: { input: empty, output: schema(snapshot), tags: () => [statusTag] },
+  status: {
+    input: schema(roadmapSelection),
+    output: schema(snapshot),
+    tags: (selection: RoadmapSelection) => [statusTag(selection)],
+  },
   recordResult: {
     input: schema((value) => {
       const item = object(value);

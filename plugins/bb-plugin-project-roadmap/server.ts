@@ -13,7 +13,7 @@ import {
   type Snapshot,
 } from "./src/contract";
 import { InvalidRoadmap, readDocument } from "./src/roadmap";
-import { saveChange, type Change, type Revision } from "./src/roadmapStore";
+import { saveChange, type Change, type Revision, type RoadmapSelection } from "./src/roadmapStore";
 
 const rpc = defineRpcContract(contract);
 
@@ -22,15 +22,42 @@ export default function plugin(bb: BbPluginApi) {
     project: { type: "project", label: "Project" },
     checkout: { type: "string", label: "Local checkout environment ID", default: "" },
     document: { type: "string", label: "Roadmap Markdown path", default: "" },
+    additionalCheckout: {
+      type: "string",
+      label: "Additional roadmap environment ID (optional)",
+      default: "",
+    },
+    additionalDocument: {
+      type: "string",
+      label: "Additional roadmap Markdown path (optional)",
+      default: "",
+    },
   });
+  type Settings = Awaited<ReturnType<typeof settings.get>>;
   let pendingWrite = Promise.resolve();
 
-  async function openCheckout(values: Awaited<ReturnType<typeof settings.get>>) {
+  function sourceFor(values: Settings, selection: RoadmapSelection) {
+    return selection === "additional"
+      ? { checkout: values.additionalCheckout, document: values.additionalDocument }
+      : values;
+  }
+
+  async function openCheckout(values: Settings, selection: RoadmapSelection) {
+    const source = sourceFor(values, selection);
     const checkout = {
       projectId: projectId(values.project),
-      environmentId: environmentId(values.checkout),
-      documentPath: documentPath(values.document),
+      environmentId: environmentId(source.checkout),
+      documentPath: documentPath(source.document),
     };
+    if (
+      selection === "additional" &&
+      values.checkout?.trim() === checkout.environmentId &&
+      values.document?.trim() === checkout.documentPath
+    ) {
+      throw new InvalidRoadmap(
+        "Choose a different checkout or document for the additional roadmap.",
+      );
+    }
     const environment = await bb.sdk.environments.get({ environmentId: checkout.environmentId });
     const config = await bb.sdk.system.config();
     if (
@@ -64,26 +91,33 @@ export default function plugin(bb: BbPluginApi) {
     };
   }
 
-  async function readStatus(): Promise<Snapshot> {
+  async function readStatus(selection: RoadmapSelection): Promise<Snapshot> {
     const values = await settings.get();
+    const source = sourceFor(values, selection);
     const selected =
       typeof values.project === "string" && /^proj_[a-z0-9]{1,58}$/.test(values.project)
         ? values.project
         : null;
-    if (!selected || !values.checkout || !values.document) {
+    if (!selected || !source.checkout || !source.document) {
       return {
         kind: "unavailable",
-        projectId: selected,
+        projectId: selection === "additional" ? null : selected,
         message:
-          "Set the project, local checkout, and roadmap document in Project Roadmap settings.",
+          selection === "additional"
+            ? "Set the additional checkout and document in Project Roadmap settings."
+            : "Set the project, local checkout, and roadmap document in Project Roadmap settings.",
       };
     }
     try {
-      const access = await openCheckout(values);
+      const access = await openCheckout(values, selection);
       const file = await access.read();
       return {
         kind: "ready",
-        revision: { ...access.checkout, sha256: file.sha256 },
+        revision: {
+          ...access.checkout,
+          sha256: file.sha256,
+          ...(selection ? { roadmap: selection } : {}),
+        },
         roadmap: readDocument(file.content).roadmap,
       };
     } catch (error) {
@@ -99,9 +133,10 @@ export default function plugin(bb: BbPluginApi) {
   }
 
   function write(revision: Revision, change: Change) {
+    const selection = revision.roadmap ?? null;
     const next = pendingWrite.then(async () => {
       try {
-        const access = await openCheckout(await settings.get());
+        const access = await openCheckout(await settings.get(), selection);
         const result = await saveChange(
           access,
           access.checkout,
@@ -110,13 +145,13 @@ export default function plugin(bb: BbPluginApi) {
           new Date().toISOString(),
         );
         if (result === "conflict") {
-          bb.rpc.experimental_invalidate([statusTag]);
+          bb.rpc.experimental_invalidate([statusTag(selection)]);
           throw new Refusal({
             code: "conflict",
             message: "The roadmap changed. Review the latest status before saving again.",
           });
         }
-        bb.rpc.experimental_invalidate([statusTag]);
+        bb.rpc.experimental_invalidate([statusTag(selection)]);
         return null;
       } catch (error) {
         if (error instanceof InvalidRoadmap)
@@ -136,5 +171,7 @@ export default function plugin(bb: BbPluginApi) {
     recordResult: ({ revision, taskId, result }) => write(revision, { taskId, result }),
     advanceMilestone: (revision) => write(revision, { advance: true }),
   });
-  settings.onChange(() => bb.rpc.experimental_invalidate([statusTag]));
+  settings.onChange(() =>
+    bb.rpc.experimental_invalidate([statusTag(null), statusTag("additional")]),
+  );
 }
