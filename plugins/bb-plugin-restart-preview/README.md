@@ -1,0 +1,33 @@
+# Restart Preview
+
+Click **Restart Preview** in the open BB thread’s header. In a narrow pane or on a phone, BB moves
+the action into the thread menu. The button sends a follow-up to that thread’s agent and queues it
+when the agent is busy. It’s available in unarchived threads and leaves composer drafts untouched.
+
+The agent uses the thread’s history to find the project preview, restore it if needed, and share the
+verified link. Each click is a request to the agent. BB’s normal preview and terminal lifetimes
+still apply.
+
+## Build and verify
+
+Requires BB 0.50.1 or later and Plugin SDK 0.6.157 through 0.6.x. The plugin uses BB’s bundled
+runtime without package dependencies.
+
+```sh
+bb plugin build plugins/bb-plugin-restart-preview
+bun test plugins/bb-plugin-restart-preview/test/app.test.js
+```
+
+The tests load the compiled frontend with a fake BB SDK. They verify the action and message delivery
+without sending a live message.
+
+## Install locally
+
+With explicit approval to register the plugin, install it from the collection root.
+
+```sh
+bb plugin install ./plugins/bb-plugin-restart-preview --yes
+```
+
+The local installation uses this directory. It can be disabled through BB’s Installed Plugins
+settings.
