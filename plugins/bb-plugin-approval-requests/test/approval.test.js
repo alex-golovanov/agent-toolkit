@@ -50,7 +50,7 @@ function host(response) {
 describe("BB approval requests", () => {
   test("registers the tool and returns the user's decision for the exact request", async () => {
     const bb = host({ outcome: "submitted", value: "approved" });
-    expect(bb.configure().tools).toEqual([bb.tool.name]);
+    expect(bb.configure()).toEqual({ tools: [bb.tool.name], skills: [] });
     const result = JSON.parse(await bb.execute(paid));
     expect(result).toEqual({ decision: "approved", request: { ...paid, details: null } });
     expect(bb.calls).toHaveLength(1);

@@ -54,5 +54,5 @@ export default function approvalRequests(bb) {
       return JSON.stringify({ decision, request });
     },
   });
-  bb.agents.configure(() => ({ tools: [toolName] }));
+  bb.agents.configure(() => ({ tools: [toolName], skills: [] }));
 }
