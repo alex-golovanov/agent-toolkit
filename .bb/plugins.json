@@ -18,6 +18,10 @@
     {
       "name": "bb-plugin-approval-requests",
       "source": "./plugins/bb-plugin-approval-requests"
+    },
+    {
+      "name": "bb-plugin-restart-preview",
+      "source": "./plugins/bb-plugin-restart-preview"
     }
   ]
 }
