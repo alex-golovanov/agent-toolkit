@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-restart-preview",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "type": "module",
   "description": "Send a preview restart or Ray review request to the open BB thread.",

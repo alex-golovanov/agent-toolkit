@@ -21,10 +21,10 @@ export function FacePunchButton() {
     if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       glove.current?.animate?.(
         [
-          { color: "var(--foreground)" },
-          { color: "var(--primary)", offset: 0.26 },
-          { color: "var(--primary)", offset: 0.48 },
-          { color: "var(--foreground)" },
+          { color: "var(--foreground)", transform: "scale(1)" },
+          { color: "var(--primary)", transform: "scale(1.375)", offset: 0.26 },
+          { color: "var(--primary)", transform: "scale(1.375)", offset: 0.48 },
+          { color: "var(--foreground)", transform: "scale(1)" },
         ],
         { duration: 420, easing: "ease-in-out" },
       );
@@ -58,7 +58,7 @@ export function FacePunchButton() {
       <span ref={glove} className="inline-flex shrink-0" aria-hidden="true">
         <Icon
           name="restart-preview/boxing-glove"
-          className="size-[22px] motion-safe:transition-transform motion-safe:group-active:translate-x-0.5 motion-safe:group-active:-translate-y-0.5 motion-safe:group-active:-rotate-6"
+          className="size-4 motion-safe:transition-transform motion-safe:group-active:translate-x-0.5 motion-safe:group-active:-translate-y-0.5 motion-safe:group-active:-rotate-6"
         />
       </span>
       {command}
