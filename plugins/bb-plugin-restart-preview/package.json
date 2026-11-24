@@ -1,9 +1,9 @@
 {
   "name": "bb-plugin-restart-preview",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Send a preview restart request to the open BB thread.",
+  "description": "Send a preview restart or Ray review request to the open BB thread.",
   "license": "MIT",
   "engines": {
     "bb": ">=0.50.1",
@@ -15,9 +15,12 @@
   },
   "bb": {
     "name": "Restart Preview",
-    "description": "Ask the open thread’s agent to restore its project preview.",
+    "description": "Restore the project preview or request a wider review in the open thread.",
     "branding": {
-      "icon": "RotateCcw"
+      "icon": "RotateCcw",
+      "experimental_icons": {
+        "boxing-glove": "./icons/boxing-glove.svg"
+      }
     },
     "server": "./server.js",
     "app": "./app.js",
