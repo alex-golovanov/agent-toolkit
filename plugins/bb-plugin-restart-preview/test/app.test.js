@@ -7,8 +7,6 @@ const promptDocument = await Bun.file(
 ).text();
 const prompt = promptDocument.split("```text\n")[1].split("\n```")[0];
 
-const reviewDocument = await Bun.file(new URL("../face-punch-prompt.md", import.meta.url)).text();
-const facePunchPrompt = reviewDocument.split("```text\n")[1].split("\n```")[0];
 const setSending = mock();
 const replaceDraft = mock();
 const submitDraft = mock();
@@ -179,7 +177,7 @@ describe("Face Punch", () => {
     }
   });
 
-  test("steers the clicked thread with the saved prompt and leaves its draft alone", async () => {
+  test("steers the clicked thread with only Face Punch and leaves its draft alone", async () => {
     const send = mock(async () => ({ delivery: "sent" }));
     const first = facePunchFor({ kind: "thread", threadId: "first-thread" }, send);
     const second = facePunchFor({ kind: "thread", threadId: "second-thread" }, send);
@@ -191,7 +189,7 @@ describe("Face Punch", () => {
         {
           threadId,
           mode: "steer-if-active",
-          input: [{ type: "text", text: facePunchPrompt, mentions: [] }],
+          input: [{ type: "text", text: "Face Punch", mentions: [] }],
         },
       ]),
     );
@@ -227,15 +225,5 @@ describe("Face Punch", () => {
 
     await button.props.onClick();
     expect(success).toHaveBeenCalledWith("Ray review requested.");
-  });
-
-  test("contributes the same review instructions for a direct Ray invocation", async () => {
-    const { default: plugin } = await import("../dist/server.js");
-    const contributeInstructions = mock();
-    await plugin({ agents: { contributeInstructions } });
-    expect(contributeInstructions).toHaveBeenCalledTimes(1);
-    const instructions = contributeInstructions.mock.calls[0][0]();
-    expect(instructions).toContain("addresses you directly as Ray");
-    expect(instructions).toContain(facePunchPrompt);
   });
 });
