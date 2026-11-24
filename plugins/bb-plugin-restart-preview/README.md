@@ -1,4 +1,4 @@
-# Restart Preview
+# Restart Preview and Face Punch
 
 Click **Restart Preview** in the open BB thread’s header. In a narrow pane or on a phone, BB moves
 the action into the thread menu. The button sends a follow-up to that thread’s agent and queues it
@@ -8,6 +8,17 @@ The agent uses the thread’s history to find the project preview, restore it if
 verified link. Each click is a request to the agent. BB’s normal preview and terminal lifetimes
 still apply.
 
+## Face Punch
+
+Click **Face Punch** beside the microphone in an expanded thread composer to ask the agent to step
+back, check surrounding paths, and verify the original outcome. BB steers the running turn when
+possible and queues the request when it has to wait. Any draft stays in the composer.
+
+Address the agent as **Ray** to request the same review in chat. BB loads this instruction the next
+time it creates or resumes the thread’s provider session.
+
+The boxing glove glyph is from Hugeicons Free 4.3.5. See the [MIT notice](icons/LICENSE).
+
 ## Build and verify
 
 Requires BB 0.50.1 or later and Plugin SDK 0.6.157 through 0.6.x. The plugin uses BB’s bundled
@@ -15,7 +26,7 @@ runtime without package dependencies.
 
 ```sh
 bb plugin build plugins/bb-plugin-restart-preview
-bun test plugins/bb-plugin-restart-preview/test/app.test.js
+bun test plugins/bb-plugin-restart-preview/test
 ```
 
 The tests load the compiled frontend with a fake BB SDK. They verify the action and message delivery

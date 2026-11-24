@@ -7,15 +7,37 @@ const promptDocument = await Bun.file(
 ).text();
 const prompt = promptDocument.split("```text\n")[1].split("\n```")[0];
 
+const reviewDocument = await Bun.file(new URL("../face-punch-prompt.md", import.meta.url)).text();
+const facePunchPrompt = reviewDocument.split("```text\n")[1].split("\n```")[0];
+const setSending = mock();
+const replaceDraft = mock();
+const submitDraft = mock();
+const element = (type, props) => ({ type, props });
+let composer;
+let sdk;
+let customization;
+
 const previousRuntime = globalThis.__bbPluginRuntime;
 let registration;
 try {
   globalThis.__bbPluginRuntime = {
-    pluginSdkApp: { definePluginApp: (setup) => setup },
+    pluginSdkApp: {
+      definePluginApp: (setup) => setup,
+      experimental_Icon() {},
+      useComposer: () => composer,
+      useSdk: () => sdk,
+    },
+    react: { useState: (value) => [value, setSending] },
+    jsxRuntime: { jsx: element, jsxs: element },
     sonner: { toast: { success, error } },
   };
   const { default: setup } = await import("../dist/app.js");
   setup({
+    composer: {
+      customize(value) {
+        customization = value;
+      },
+    },
     slots: {
       experimental_threadAction(action) {
         registration = action;
@@ -33,7 +55,16 @@ function actionFor(threadId, send, archivedAt = null) {
   });
 }
 
+function facePunchFor(scope, send) {
+  composer = { scope, replace: replaceDraft, submit: submitDraft };
+  sdk = { threads: { send } };
+  return customization.actions[0].component();
+}
+
 beforeEach(() => {
+  setSending.mockClear();
+  replaceDraft.mockClear();
+  submitDraft.mockClear();
   success.mockClear();
   error.mockClear();
 });
@@ -97,5 +128,82 @@ describe("Restart Preview", () => {
 
     await action.run();
     expect(success).toHaveBeenCalledWith("Preview restart request sent.");
+  });
+});
+
+describe("Face Punch", () => {
+  test("registers a thread-only composer action with the boxing glove", () => {
+    expect(customization.scopes).toEqual(["thread"]);
+    expect(customization.actions).toHaveLength(1);
+    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, mock());
+    expect(button.type).toBe("button");
+    expect(button.props.type).toBe("button");
+    expect(button.props.children).toContain("Face Punch");
+    expect(button.props.children[0].props).toMatchObject({
+      name: "restart-preview/boxing-glove",
+      "aria-hidden": "true",
+    });
+    expect(button.props.children[0].props.className).toContain("size-[22px]");
+    expect(facePunchFor({ kind: "new-thread", projectId: "proj" }, mock())).toBeNull();
+  });
+
+  test("steers the clicked thread with the saved prompt and leaves its draft alone", async () => {
+    const send = mock(async () => ({ delivery: "sent" }));
+    const first = facePunchFor({ kind: "thread", threadId: "first-thread" }, send);
+    const second = facePunchFor({ kind: "thread", threadId: "second-thread" }, send);
+    await second.props.onClick();
+    await first.props.onClick();
+
+    expect(send.mock.calls).toEqual(
+      ["second-thread", "first-thread"].map((threadId) => [
+        {
+          threadId,
+          mode: "steer-if-active",
+          input: [{ type: "text", text: facePunchPrompt, mentions: [] }],
+        },
+      ]),
+    );
+    expect(replaceDraft).not.toHaveBeenCalled();
+    expect(submitDraft).not.toHaveBeenCalled();
+    expect(setSending.mock.calls).toEqual([[true], [false], [true], [false]]);
+    expect(success).toHaveBeenCalledWith("Ray review requested.");
+  });
+
+  test("ignores a repeated click in flight and reports a queued send", async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const send = mock(() => promise);
+    const scope = { kind: "thread", threadId: "busy-thread" };
+    const firstClick = facePunchFor(scope, send).props.onClick();
+    await facePunchFor(scope, send).props.onClick();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    resolve({ delivery: "queued" });
+    await firstClick;
+    expect(success).toHaveBeenCalledWith("Ray review queued.");
+  });
+
+  test("reports a failed send and accepts another click", async () => {
+    const send = mock(async () => ({ delivery: "sent" }));
+    send.mockRejectedValueOnce(new Error("Connection lost"));
+    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
+
+    await button.props.onClick();
+    expect(error).toHaveBeenCalledWith("Couldn’t request a Ray review.", {
+      description: "Connection lost",
+    });
+    expect(success).not.toHaveBeenCalled();
+
+    await button.props.onClick();
+    expect(success).toHaveBeenCalledWith("Ray review requested.");
+  });
+
+  test("contributes the same review instructions for a direct Ray invocation", async () => {
+    const { default: plugin } = await import("../dist/server.js");
+    const contributeInstructions = mock();
+    await plugin({ agents: { contributeInstructions } });
+    expect(contributeInstructions).toHaveBeenCalledTimes(1);
+    const instructions = contributeInstructions.mock.calls[0][0]();
+    expect(instructions).toContain("addresses you directly as Ray");
+    expect(instructions).toContain(facePunchPrompt);
   });
 });
