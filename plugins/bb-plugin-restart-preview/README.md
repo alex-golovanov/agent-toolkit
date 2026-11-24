@@ -14,8 +14,8 @@ Click **Face Punch** beside the microphone in an expanded thread composer to ask
 back, check surrounding paths, and verify the original outcome. BB steers the running turn when
 possible and queues the request when it has to wait. Any draft stays in the composer.
 
-Address the agent as **Ray** to request the same review in chat. BB loads this instruction the next
-time it creates or resumes the thread’s provider session.
+The button sends only **Face Punch** in chat. BB reads the review instructions from its user
+`AGENTS.md` when starting or resuming an agent session. You can also address the agent as **Ray**.
 
 The boxing glove glyph is from Hugeicons Free 4.3.5. See the [MIT notice](icons/LICENSE).
 

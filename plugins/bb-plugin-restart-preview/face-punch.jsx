@@ -2,8 +2,7 @@ import { experimental_Icon as Icon, useComposer, useSdk } from "@get-bb/plugin-s
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { facePunchPrompt } from "./face-punch-prompt.js";
-
+const command = "Face Punch";
 const sending = new Set();
 
 export function FacePunchButton() {
@@ -35,7 +34,7 @@ export function FacePunchButton() {
       const result = await sdk.threads.send({
         threadId,
         mode: "steer-if-active",
-        input: [{ type: "text", text: facePunchPrompt, mentions: [] }],
+        input: [{ type: "text", text: command, mentions: [] }],
       });
       toast.success(result.delivery === "queued" ? "Ray review queued." : "Ray review requested.");
     } catch (error) {
@@ -62,7 +61,7 @@ export function FacePunchButton() {
           className="size-[22px] motion-safe:transition-transform motion-safe:group-active:translate-x-0.5 motion-safe:group-active:-translate-y-0.5 motion-safe:group-active:-rotate-6"
         />
       </span>
-      Face Punch
+      {command}
     </button>
   );
 }
