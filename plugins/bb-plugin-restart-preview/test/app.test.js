@@ -144,12 +144,12 @@ describe("Face Punch", () => {
     const { name, className } = glove.props.children.props;
     expect(glove.props["aria-hidden"]).toBe("true");
     expect(name).toBe("restart-preview/boxing-glove");
-    expect(className).toContain("size-[22px]");
+    expect(className).toContain("size-4");
     expect(className).not.toContain("text-primary");
     expect(facePunchFor({ kind: "new-thread", projectId: "proj" }, mock())).toBeNull();
   });
 
-  test("pulses from the foreground through the accent and honors reduced motion", async () => {
+  test("grows and pulses through the accent while honoring reduced motion", async () => {
     const send = mock(async () => ({ delivery: "sent" }));
     const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
     const animate = mock();
@@ -165,6 +165,12 @@ describe("Face Punch", () => {
         "var(--primary)",
         "var(--primary)",
         "var(--foreground)",
+      ]);
+      expect(frames.map(({ transform }) => transform)).toEqual([
+        "scale(1)",
+        "scale(1.375)",
+        "scale(1.375)",
+        "scale(1)",
       ]);
       expect(timing.duration).toBe(420);
 
