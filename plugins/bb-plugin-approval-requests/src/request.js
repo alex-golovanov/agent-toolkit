@@ -1,5 +1,3 @@
-export const rendererId = "approval-request";
-
 const textLimits = {
   action: 140,
   details: 1200,
@@ -114,8 +112,4 @@ export function requestLines({ details, paid }) {
     );
   }
   return lines;
-}
-
-export function readDecision(value) {
-  return value === "approved" || value === "denied" ? value : "unresolved";
 }

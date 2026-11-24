@@ -1,7 +1,7 @@
 # Approval Requests
 
-Give the agent a decision without typing a reply. Review the requested action in the BB thread, then
-click **Deny** or **Approve**. The buttons use BB’s built-in approval styles.
+Review requests above the BB composer and choose **Deny**, **Approve**, or **×** to dismiss. Cards
+stay available until you act. Each decision applies to the exact request shown.
 
-A paid request gives you the service, model, purpose, source assets, number of submissions, retry
-policy, and maximum cost. The thread records the scope and the decision together.
+A paid request gives you the service, model, purpose, source assets, submission count, retry policy,
+and maximum cost. Approvals and denials return the decision and scope to the thread.
