@@ -1,5 +1,5 @@
 import { experimental_Icon as Icon, useComposer, useSdk } from "@get-bb/plugin-sdk/app";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { facePunchPrompt } from "./face-punch-prompt.js";
@@ -9,6 +9,7 @@ const sending = new Set();
 export function FacePunchButton() {
   const { scope } = useComposer();
   const sdk = useSdk();
+  const glove = useRef(null);
   const [isSending, setSending] = useState(false);
   if (scope.kind !== "thread") return null;
   const { threadId } = scope;
@@ -17,6 +18,18 @@ export function FacePunchButton() {
     if (sending.has(threadId)) return;
     sending.add(threadId);
     setSending(true);
+
+    if (!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      glove.current?.animate?.(
+        [
+          { color: "var(--foreground)" },
+          { color: "var(--primary)", offset: 0.26 },
+          { color: "var(--primary)", offset: 0.48 },
+          { color: "var(--foreground)" },
+        ],
+        { duration: 420, easing: "ease-in-out" },
+      );
+    }
 
     try {
       const result = await sdk.threads.send({
@@ -43,11 +56,12 @@ export function FacePunchButton() {
       disabled={isSending}
       onClick={sendReview}
     >
-      <Icon
-        name="restart-preview/boxing-glove"
-        className="size-[22px] text-primary motion-safe:transition-transform motion-safe:group-active:translate-x-0.5 motion-safe:group-active:-translate-y-0.5 motion-safe:group-active:-rotate-6"
-        aria-hidden="true"
-      />
+      <span ref={glove} className="inline-flex shrink-0" aria-hidden="true">
+        <Icon
+          name="restart-preview/boxing-glove"
+          className="size-[22px] motion-safe:transition-transform motion-safe:group-active:translate-x-0.5 motion-safe:group-active:-translate-y-0.5 motion-safe:group-active:-rotate-6"
+        />
+      </span>
       Face Punch
     </button>
   );

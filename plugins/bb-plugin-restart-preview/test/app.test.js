@@ -27,7 +27,10 @@ try {
       useComposer: () => composer,
       useSdk: () => sdk,
     },
-    react: { useState: (value) => [value, setSending] },
+    react: {
+      useRef: (current) => ({ current }),
+      useState: (value) => [value, setSending],
+    },
     jsxRuntime: { jsx: element, jsxs: element },
     sonner: { toast: { success, error } },
   };
@@ -139,12 +142,41 @@ describe("Face Punch", () => {
     expect(button.type).toBe("button");
     expect(button.props.type).toBe("button");
     expect(button.props.children).toContain("Face Punch");
-    expect(button.props.children[0].props).toMatchObject({
-      name: "restart-preview/boxing-glove",
-      "aria-hidden": "true",
-    });
-    expect(button.props.children[0].props.className).toContain("size-[22px]");
+    const glove = button.props.children[0];
+    const { name, className } = glove.props.children.props;
+    expect(glove.props["aria-hidden"]).toBe("true");
+    expect(name).toBe("restart-preview/boxing-glove");
+    expect(className).toContain("size-[22px]");
+    expect(className).not.toContain("text-primary");
     expect(facePunchFor({ kind: "new-thread", projectId: "proj" }, mock())).toBeNull();
+  });
+
+  test("pulses from the foreground through the accent and honors reduced motion", async () => {
+    const send = mock(async () => ({ delivery: "sent" }));
+    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
+    const animate = mock();
+    button.props.children[0].props.ref.current = { animate };
+    const previousMatchMedia = globalThis.matchMedia;
+    try {
+      globalThis.matchMedia = mock(() => ({ matches: false }));
+      await button.props.onClick();
+      expect(animate).toHaveBeenCalledTimes(1);
+      const [frames, timing] = animate.mock.calls[0];
+      expect(frames.map(({ color }) => color)).toEqual([
+        "var(--foreground)",
+        "var(--primary)",
+        "var(--primary)",
+        "var(--foreground)",
+      ]);
+      expect(timing.duration).toBe(420);
+
+      globalThis.matchMedia = mock(() => ({ matches: true }));
+      await button.props.onClick();
+      expect(animate).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledTimes(2);
+    } finally {
+      globalThis.matchMedia = previousMatchMedia;
+    }
   });
 
   test("steers the clicked thread with the saved prompt and leaves its draft alone", async () => {
