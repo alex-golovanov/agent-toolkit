@@ -10,11 +10,13 @@ import { contract, panelPath, type Snapshot } from "./contract";
 import {
   canAdvance,
   describeRoadmap,
+  isProposed,
   milestones,
   nextTask,
   type Milestone,
   type Result,
   type Source,
+  type Stage,
   type Task,
 } from "./roadmap";
 import type { Revision } from "./roadmapStore";
@@ -169,12 +171,14 @@ function TaskRow({
   milestone,
   revision,
   next,
+  stageKind,
   refresh,
 }: {
   task: Task;
   milestone: Milestone;
   revision: Revision;
   next: boolean;
+  stageKind: Stage["kind"];
   refresh: () => Promise<unknown>;
 }) {
   const navigate = useBbNavigate();
@@ -225,20 +229,26 @@ function TaskRow({
     <article className="roadmap-task" data-next={next || undefined}>
       <div className="roadmap-task-header">
         <div>
-          {next && <div className="roadmap-next-label">Next task</div>}
+          {next && (
+            <div className="roadmap-next-label">
+              {stageKind === "decision" ? "Open decision" : "Next task"}
+            </div>
+          )}
           <h3>{task.title}</h3>
           <small data-task-status={status}>
             {status} · {task.environment}
           </small>
         </div>
-        <button
-          type="button"
-          className="roadmap-button"
-          onClick={() => void openWork()}
-          aria-label={`Open work for ${task.title}`}
-        >
-          Open work
-        </button>
+        {!stageKind && (
+          <button
+            type="button"
+            className="roadmap-button"
+            onClick={() => void openWork()}
+            aria-label={`Open work for ${task.title}`}
+          >
+            Open work
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       <details
@@ -250,7 +260,9 @@ function TaskRow({
         <p>{task.acceptance}</p>
         <SourceLinks items={task.sources} environmentId={revision.environmentId} />
         {task.result && <Evidence result={task.result} environment={task.environment} />}
-        <ResultForm task={task} revision={revision} refresh={refresh} />
+        {stageKind !== "proposal" && (
+          <ResultForm task={task} revision={revision} refresh={refresh} />
+        )}
       </details>
     </article>
   );
@@ -268,6 +280,11 @@ function Advance({
   const active = all[index];
   if (!active || !canAdvance(active)) return null;
   const next = all[index + 1];
+  if (next && isProposed(roadmap, next.id)) {
+    return (
+      <p>Approve and order the proposed milestone in the roadmap document before advancing.</p>
+    );
+  }
 
   async function advance() {
     setError("");
@@ -375,6 +392,13 @@ export function Dashboard({
         </button>
       </div>
       {query.error && <p role="status">Could not refresh. Showing the last loaded roadmap.</p>}
+      {roadmap.overview && (
+        <section className="roadmap-overview" aria-label={roadmap.overview.title}>
+          <h2>{roadmap.overview.title}</h2>
+          <p>{roadmap.overview.summary}</p>
+          <SourceLinks items={roadmap.overview.sources} environmentId={revision.environmentId} />
+        </section>
+      )}
       <nav className="roadmap-stages" aria-label="Roadmap stages">
         {stages.map(({ stage: item, state }) => (
           <button
@@ -385,17 +409,24 @@ export function Dashboard({
             onClick={() => navigate.toPluginPanel(path, { subPath: item.id })}
           >
             <span>
-              <b>{item.id}</b> {item.title}
+              {state !== "Proposed" && (
+                <>
+                  <b>{item.id}</b>{" "}
+                </>
+              )}
+              {item.title}
             </span>
             <small>
-              {state === "Done" ? "✓" : state === "Current" ? "●" : "○"} {state}
+              {state === "Done" ? "✓" : state === "Current" ? "●" : "○"}{" "}
+              {state === "Current" && item.kind === "decision" ? "Decision" : state}
             </small>
           </button>
         ))}
       </nav>
       <section className="roadmap-milestone" aria-label={`${primary.id} ${primary.title}`}>
         <h2>
-          {primary.id} {primary.title}
+          {selected.state !== "Proposed" && `${primary.id} `}
+          {primary.title}
         </h2>
         <p>{primary.summary}</p>
         {primary.id === active?.id && <Advance {...data} refresh={query.refetch} />}
@@ -406,6 +437,7 @@ export function Dashboard({
             milestone={primary}
             revision={revision}
             next={item.id === task?.id}
+            stageKind={stage.kind}
             refresh={query.refetch}
           />
         ))}
@@ -427,6 +459,7 @@ export function Dashboard({
                 milestone={item}
                 revision={revision}
                 next={false}
+                stageKind={stage.kind}
                 refresh={query.refetch}
               />
             ))}

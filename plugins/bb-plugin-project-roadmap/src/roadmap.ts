@@ -17,12 +17,18 @@ export type Milestone = {
   sources: Source[];
   tasks: Task[];
 };
-export type Stage = { id: string; title: string; milestones: Milestone[] };
+export type Stage = {
+  id: string;
+  title: string;
+  kind?: "decision" | "proposal";
+  milestones: Milestone[];
+};
 export type Roadmap = {
   schemaVersion: 1;
   title: string;
   current: string | null;
   updatedAt: string;
+  overview?: { title: string; summary: string; sources: Source[] };
   stages: Stage[];
 };
 
@@ -133,15 +139,35 @@ function readMilestone(value: unknown): Milestone {
 
 function readStage(value: unknown): Stage {
   const item = object(value);
+  const kind = item.kind;
+  if (kind !== undefined && kind !== "decision" && kind !== "proposal") {
+    throw new InvalidRoadmap("Use a decision or proposal stage kind.");
+  }
   return {
     id: token(item.id, "a stage ID"),
     title: text(item.title, "a stage title", 64),
+    ...(kind ? { kind } : {}),
     milestones: list(item.milestones, readMilestone, 1, 12),
   };
 }
 
 export function milestones(roadmap: Roadmap) {
   return roadmap.stages.flatMap((stage) => stage.milestones);
+}
+
+export function isProposed(roadmap: Roadmap, milestoneId: string) {
+  return roadmap.stages.some(
+    (stage) => stage.kind === "proposal" && stage.milestones.some(({ id }) => id === milestoneId),
+  );
+}
+
+function readOverview(value: unknown): NonNullable<Roadmap["overview"]> {
+  const item = object(value);
+  return {
+    title: text(item.title, "an overview title", 64),
+    summary: text(item.summary, "an overview summary", 1000),
+    sources: list(item.sources ?? [], readSource, 0, 8),
+  };
 }
 
 export function decodeRoadmap(value: unknown): Roadmap {
@@ -152,6 +178,7 @@ export function decodeRoadmap(value: unknown): Roadmap {
     title: text(item.title, "a roadmap title", 64),
     current: item.current === null ? null : token(item.current, "a current milestone"),
     updatedAt: date(item.updatedAt),
+    ...(item.overview === undefined ? {} : { overview: readOverview(item.overview) }),
     stages: list(item.stages, readStage, 1, 8),
   };
   const ordered = milestones(roadmap);
@@ -164,6 +191,9 @@ export function decodeRoadmap(value: unknown): Roadmap {
   }
   if (roadmap.current !== null && !ordered.some((item) => item.id === roadmap.current)) {
     throw new InvalidRoadmap("The current milestone is missing from the roadmap.");
+  }
+  if (roadmap.current !== null && isProposed(roadmap, roadmap.current)) {
+    throw new InvalidRoadmap("Approve the proposed stage before making its milestone current.");
   }
   return roadmap;
 }
@@ -201,26 +231,32 @@ export function describeRoadmap(roadmap: Roadmap) {
   const activeStage = roadmap.stages.findIndex((stage) =>
     stage.milestones.some((item) => item.id === roadmap.current),
   );
-  const active = milestones(roadmap).find((item) => item.id === roadmap.current);
+  const ordered = milestones(roadmap);
+  const activeIndex = ordered.findIndex((item) => item.id === roadmap.current);
+  const active = ordered[activeIndex];
   const next = active && nextTask(active);
+  const following = ordered[activeIndex + 1];
+  const advancementStatus =
+    following && isProposed(roadmap, following.id) ? "Approval needed" : "Ready to advance";
   const status = active
     ? next?.result?.outcome === "blocked"
       ? "Blocked"
       : canAdvance(active)
-        ? "Ready to advance"
+        ? advancementStatus
         : active.activity
     : "Complete";
   return {
     active,
     status,
-    stages: roadmap.stages.map((stage, index) => ({
-      stage,
-      state:
-        activeStage === -1 || index < activeStage
-          ? "Done"
-          : index === activeStage
-            ? "Current"
-            : "Upcoming",
-    })),
+    stages: roadmap.stages.map((stage, index) => {
+      if (stage.kind === "proposal") return { stage, state: "Proposed" as const };
+      const state =
+        index === activeStage
+          ? "Current"
+          : index < activeStage || activeStage === -1
+            ? "Done"
+            : "Upcoming";
+      return { stage, state };
+    }),
   };
 }
