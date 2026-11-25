@@ -1,9 +1,9 @@
 {
   "name": "bb-plugin-restart-preview",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "type": "module",
-  "description": "Send a preview restart or Ray review request to the open BB thread.",
+  "description": "Send a preview restart or Face Punch command to the open BB thread.",
   "license": "MIT",
   "engines": {
     "bb": ">=0.50.1",
@@ -15,7 +15,7 @@
   },
   "bb": {
     "name": "Restart Preview",
-    "description": "Restore the project preview or request a wider review in the open thread.",
+    "description": "Restore the project preview or tell the thread’s agent to do better.",
     "branding": {
       "icon": "RotateCcw",
       "experimental_icons": {

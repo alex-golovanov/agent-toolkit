@@ -139,6 +139,7 @@ describe("Face Punch", () => {
     const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, mock());
     expect(button.type).toBe("button");
     expect(button.props.type).toBe("button");
+    expect(button.props.title).toBe("Tell the agent to do better");
     expect(button.props.children).toContain("Face Punch");
     const glove = button.props.children[0];
     const { name, className } = glove.props.children.props;
@@ -202,7 +203,7 @@ describe("Face Punch", () => {
     expect(replaceDraft).not.toHaveBeenCalled();
     expect(submitDraft).not.toHaveBeenCalled();
     expect(setSending.mock.calls).toEqual([[true], [false], [true], [false]]);
-    expect(success).toHaveBeenCalledWith("Ray review requested.");
+    expect(success).toHaveBeenCalledWith("Face Punch sent.");
   });
 
   test("ignores a repeated click in flight and reports a queued send", async () => {
@@ -215,7 +216,7 @@ describe("Face Punch", () => {
 
     resolve({ delivery: "queued" });
     await firstClick;
-    expect(success).toHaveBeenCalledWith("Ray review queued.");
+    expect(success).toHaveBeenCalledWith("Face Punch queued.");
   });
 
   test("reports a failed send and accepts another click", async () => {
@@ -224,12 +225,12 @@ describe("Face Punch", () => {
     const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
 
     await button.props.onClick();
-    expect(error).toHaveBeenCalledWith("Couldn’t request a Ray review.", {
+    expect(error).toHaveBeenCalledWith("Couldn’t send Face Punch.", {
       description: "Connection lost",
     });
     expect(success).not.toHaveBeenCalled();
 
     await button.props.onClick();
-    expect(success).toHaveBeenCalledWith("Ray review requested.");
+    expect(success).toHaveBeenCalledWith("Face Punch sent.");
   });
 });
