@@ -1,6 +1,7 @@
 import {
   InvalidRoadmap,
   canAdvance,
+  isProposed,
   milestones,
   readDocument,
   type Result,
@@ -24,11 +25,19 @@ export function applyChange(roadmap: Roadmap, change: Change, at: string): Roadm
         "Record a pass for every task in the current milestone before advancing.",
       );
     }
-    return { ...roadmap, current: ordered[index + 1]?.id ?? null, updatedAt: at };
+    const next = ordered[index + 1];
+    if (next && isProposed(roadmap, next.id)) {
+      throw new InvalidRoadmap("Approve and order the proposed milestone before advancing.");
+    }
+    return { ...roadmap, current: next?.id ?? null, updatedAt: at };
   }
 
-  if (!milestones(roadmap).some((item) => item.tasks.some((task) => task.id === change.taskId))) {
-    throw new InvalidRoadmap("That task is missing from the roadmap.");
+  const milestone = milestones(roadmap).find((item) =>
+    item.tasks.some(({ id }) => id === change.taskId),
+  );
+  if (!milestone) throw new InvalidRoadmap("That task is missing from the roadmap.");
+  if (isProposed(roadmap, milestone.id)) {
+    throw new InvalidRoadmap("Approve the proposed milestone before recording results.");
   }
 
   return {

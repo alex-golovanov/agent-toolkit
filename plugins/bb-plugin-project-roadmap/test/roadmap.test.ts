@@ -47,6 +47,48 @@ describe("roadmap status", () => {
     expect(applyChange(ready, { advance: true }, at).current).toBe("3.7");
   });
 
+  test("preserves an overview and keeps proposals inspectable until approved", () => {
+    const draft = structuredClone(fixture);
+    draft.overview = {
+      title: "Playable now",
+      summary: "Fly, fire and retry.",
+      sources: [{ label: "Run guide", path: "README.md" }],
+    };
+    const deciding = draft.stages[2];
+    deciding.kind = "decision";
+    const proposed = draft.stages[3];
+    proposed.kind = "proposal";
+    const decision = deciding.milestones[0];
+    const candidate = proposed.milestones[0];
+    const candidateTask = decision.tasks.pop();
+    if (!candidateTask) throw new Error("Fixture needs a task for the proposal.");
+    candidate.tasks.push(candidateTask);
+    deciding.milestones.splice(1);
+    expect(describeRoadmap(draft).stages.map(({ state }) => state)).toEqual([
+      "Done",
+      "Done",
+      "Current",
+      "Proposed",
+    ]);
+    expect(() => decodeRoadmap({ ...draft, current: candidate.id })).toThrow(
+      "Approve the proposed stage",
+    );
+    expect(() => applyChange(draft, { ...pass, taskId: candidateTask.id }, at)).toThrow(
+      "before recording results",
+    );
+
+    const passed = applyChange(draft, pass, at);
+    expect(describeRoadmap(passed).status).toBe("Approval needed");
+    expect(() => applyChange(passed, { advance: true }, at)).toThrow("before advancing");
+    const latest = readDocument(documentFor(passed));
+    expect(readDocument(latest.replace(passed)).roadmap).toEqual(passed);
+    expect(latest.roadmap.overview).toEqual(draft.overview);
+    expect(latest.roadmap.stages[3].kind).toBe("proposal");
+
+    delete latest.roadmap.stages[3].kind;
+    expect(applyChange(latest.roadmap, { advance: true }, at).current).toBe(candidate.id);
+  });
+
   test("rejects duplicate tasks, invalid pointers, and unsafe source and write paths", () => {
     const bad = structuredClone(fixture);
     bad.current = "999";

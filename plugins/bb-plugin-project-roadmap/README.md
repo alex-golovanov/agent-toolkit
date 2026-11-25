@@ -73,6 +73,11 @@ milestone, or is `null` for a complete roadmap. A task can include a BB `threadI
 include a one-based `line` and an immutable Git `ref`. Reads and saves use the configured checkout.
 BB guards saves with the file revision and keeps the surrounding Markdown and history intact.
 
+An optional `overview` with `title`, `summary`, and `sources` appears above the stage track. Use
+`kind: "decision"` on a stage for a decision task without a work launcher. A stage with
+`kind: "proposal"` is inspectable without work launch or result recording. Move the chosen stage
+into the planned order and remove its proposal kind before advancing into it.
+
 ## Build and verify
 
 From this plugin directory, use the installed BB and Bun runtimes.
