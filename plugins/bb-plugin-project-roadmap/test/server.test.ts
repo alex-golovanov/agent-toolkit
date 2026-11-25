@@ -26,6 +26,11 @@ type Handlers = {
 };
 
 const additional = { environmentId: "env_demos", documentPath: "docs/demos.md" };
+const otherProject = {
+  projectId: "proj_other",
+  environmentId: "env_other",
+  documentPath: "docs/other.md",
+};
 const pass = { outcome: "passed", evidence: "Verified in the fixture checkout." } as const;
 
 function setup() {
@@ -35,13 +40,18 @@ function setup() {
     document: checkout.documentPath,
     additionalCheckout: "",
     additionalDocument: "",
+    crossProject: "",
+    crossProjectCheckout: "",
+    crossProjectDocument: "",
   };
   const migrationPath = `/migration/${checkout.documentPath}`;
   const demosPath = `/demos/${additional.documentPath}`;
+  const otherPath = `/other/${otherProject.documentPath}`;
   const migration = documentFor({ ...fixture, title: "Migration" });
   const files = new Map([
     [migrationPath, migration],
     [demosPath, documentFor({ ...fixture, title: "Muse demos" })],
+    [otherPath, documentFor({ ...fixture, title: "Other project" })],
   ]);
   const hash = (content: string) => new Bun.CryptoHasher("sha256").update(content).digest("hex");
   const invalidations: string[][] = [];
@@ -59,7 +69,12 @@ function setup() {
       environments: {
         get: async ({ environmentId }: { environmentId: string }) => ({
           projectId: environmentId === "env_other" ? "proj_other" : checkout.projectId,
-          path: environmentId === checkout.environmentId ? "/migration" : "/demos",
+          path:
+            environmentId === checkout.environmentId
+              ? "/migration"
+              : environmentId === otherProject.environmentId
+                ? "/other"
+                : "/demos",
           hostId: "host_local",
           status: "ready",
         }),
@@ -106,6 +121,12 @@ function setup() {
       settings.additionalDocument = documentPath;
       onChange();
     },
+    configureCrossProject({ projectId, environmentId, documentPath } = otherProject) {
+      settings.crossProject = projectId;
+      settings.crossProjectCheckout = environmentId;
+      settings.crossProjectDocument = documentPath;
+      onChange();
+    },
     async ready(selection: RoadmapSelection) {
       const state = await rpc.status(selection);
       if (state.kind !== "ready") throw new Error(state.message);
@@ -114,22 +135,28 @@ function setup() {
   };
 }
 
-test("reads the legacy roadmap with its original revision and hides an unconfigured second roadmap", async () => {
+test("reads the legacy roadmap with its original revision and hides unconfigured extra roadmaps", async () => {
   const { rpc, ready } = setup();
   const validate = contract.status.input["~standard"].validate;
   expect(validate(null)).toEqual({ value: null });
   expect(validate("additional")).toEqual({ value: "additional" });
+  expect(validate("cross-project")).toEqual({ value: "cross-project" });
   expect(validate("other")).toHaveProperty("issues");
   const primary = await ready(null);
   expect(primary.roadmap.title).toBe("Migration");
   expect(primary.revision).toEqual({ ...checkout, sha256: expect.any(String) });
   expect(await rpc.status("additional")).toMatchObject({ kind: "unavailable", projectId: null });
+  expect(await rpc.status("cross-project")).toMatchObject({ kind: "unavailable", projectId: null });
 });
 
 test("routes evidence and advances to each configured document with overlapping task IDs", async () => {
   const { configure, files, invalidations, migration, migrationPath, ready, rpc } = setup();
   configure();
-  expect(invalidations.pop()).toEqual([statusTag(null), statusTag("additional")]);
+  expect(invalidations.pop()).toEqual([
+    statusTag(null),
+    statusTag("additional"),
+    statusTag("cross-project"),
+  ]);
   const initial = await ready("additional");
   expect(initial.roadmap.title).toBe("Muse demos");
   expect(initial.revision).toMatchObject({ ...additional, roadmap: "additional" });
@@ -193,4 +220,46 @@ test("keeps Migration available when the second checkout is invalid and rejects 
   });
   expect((await ready(null)).roadmap.title).toBe("Migration");
   expect(files.get(migrationPath)).toBe(migration);
+});
+
+test("keeps a third roadmap in its own project and isolates evidence and advancement", async () => {
+  const { configure, configureCrossProject, invalidations, ready, rpc } = setup();
+  configure();
+  configureCrossProject({ ...otherProject, environmentId: checkout.environmentId });
+  expect(await rpc.status("cross-project")).toMatchObject({
+    kind: "unavailable",
+    projectId: otherProject.projectId,
+    message: "Choose a ready local checkout belonging to this project.",
+  });
+  configureCrossProject(checkout);
+  expect(await rpc.status("cross-project")).toMatchObject({
+    kind: "unavailable",
+    projectId: null,
+  });
+  configureCrossProject();
+
+  const migration = await ready(null);
+  const demos = await ready("additional");
+  const third = await ready("cross-project");
+  expect(third.roadmap.title).toBe("Other project");
+  expect(third.revision).toMatchObject({ ...otherProject, roadmap: "cross-project" });
+  expect(contract.status.output["~standard"].validate(third)).toEqual({ value: third });
+
+  for (const taskId of ["first", "second"]) {
+    const { revision } = await ready("cross-project");
+    const request = { revision, taskId, result: pass };
+    expect(contract.recordResult.input["~standard"].validate(request)).toEqual({ value: request });
+    await rpc.recordResult(request);
+    expect(invalidations.pop()).toEqual([statusTag("cross-project")]);
+  }
+  await rpc.advanceMilestone((await ready("cross-project")).revision);
+  expect((await ready("cross-project")).roadmap.current).toBe("3.7");
+  expect(await ready(null)).toEqual(migration);
+  expect(await ready("additional")).toEqual(demos);
+
+  const { revision } = await ready("cross-project");
+  configureCrossProject({ ...otherProject, documentPath: "docs/replacement.md" });
+  await expect(rpc.recordResult({ revision, taskId: "first", result: pass })).rejects.toMatchObject(
+    { code: "conflict" },
+  );
 });

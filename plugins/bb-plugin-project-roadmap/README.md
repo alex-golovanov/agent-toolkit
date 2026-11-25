@@ -19,6 +19,11 @@ To show a second roadmap for the same project, also set **Additional roadmap env
 **Additional roadmap Markdown path**. Select either bar under the project header, or switch roadmaps
 in the dashboard. Each roadmap opens its own stages and saves results to its own document.
 
+To show a roadmap under a different project header, set **Another roadmap project**, **Other
+project's local checkout environment ID**, and **Other project's roadmap Markdown path**. Choose a
+ready checkout belonging to that project. The extra entry has its own dashboard route and uses the
+same source links and evidence workflow.
+
 ## Roadmap document
 
 Put one fenced `json` block between the following marker lines in a Git-tracked Markdown document.

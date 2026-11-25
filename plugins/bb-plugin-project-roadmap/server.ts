@@ -32,20 +32,44 @@ export default function plugin(bb: BbPluginApi) {
       label: "Additional roadmap Markdown path (optional)",
       default: "",
     },
+    crossProject: { type: "project", label: "Another roadmap project (optional)" },
+    crossProjectCheckout: {
+      type: "string",
+      label: "Other project's local checkout environment ID",
+      default: "",
+    },
+    crossProjectDocument: {
+      type: "string",
+      label: "Other project's roadmap Markdown path",
+      default: "",
+    },
   });
   type Settings = Awaited<ReturnType<typeof settings.get>>;
   let pendingWrite = Promise.resolve();
 
   function sourceFor(values: Settings, selection: RoadmapSelection) {
-    return selection === "additional"
-      ? { checkout: values.additionalCheckout, document: values.additionalDocument }
-      : values;
+    switch (selection) {
+      case "additional":
+        return {
+          project: values.project,
+          checkout: values.additionalCheckout,
+          document: values.additionalDocument,
+        };
+      case "cross-project":
+        return {
+          project: values.crossProject,
+          checkout: values.crossProjectCheckout,
+          document: values.crossProjectDocument,
+        };
+      default:
+        return values;
+    }
   }
 
   async function openCheckout(values: Settings, selection: RoadmapSelection) {
     const source = sourceFor(values, selection);
     const checkout = {
-      projectId: projectId(values.project),
+      projectId: projectId(source.project),
       environmentId: environmentId(source.checkout),
       documentPath: documentPath(source.document),
     };
@@ -57,6 +81,9 @@ export default function plugin(bb: BbPluginApi) {
       throw new InvalidRoadmap(
         "Choose a different checkout or document for the additional roadmap.",
       );
+    }
+    if (selection === "cross-project" && values.project === checkout.projectId) {
+      throw new InvalidRoadmap("Choose a different project for the cross-project roadmap.");
     }
     const environment = await bb.sdk.environments.get({ environmentId: checkout.environmentId });
     const config = await bb.sdk.system.config();
@@ -95,9 +122,17 @@ export default function plugin(bb: BbPluginApi) {
     const values = await settings.get();
     const source = sourceFor(values, selection);
     const selected =
-      typeof values.project === "string" && /^proj_[a-z0-9]{1,58}$/.test(values.project)
-        ? values.project
+      typeof source.project === "string" && /^proj_[a-z0-9]{1,58}$/.test(source.project)
+        ? source.project
         : null;
+    if (selection === "cross-project" && (!selected || !source.checkout || !source.document)) {
+      return {
+        kind: "unavailable",
+        projectId: null,
+        message:
+          "Set the other project, local checkout, and roadmap document in Project Roadmap settings.",
+      };
+    }
     if (!selected || !source.checkout || !source.document) {
       return {
         kind: "unavailable",
@@ -123,7 +158,7 @@ export default function plugin(bb: BbPluginApi) {
     } catch (error) {
       return {
         kind: "unavailable",
-        projectId: selected,
+        projectId: selection === "cross-project" && selected === values.project ? null : selected,
         message:
           error instanceof InvalidRoadmap
             ? error.message
@@ -172,6 +207,10 @@ export default function plugin(bb: BbPluginApi) {
     advanceMilestone: (revision) => write(revision, { advance: true }),
   });
   settings.onChange(() =>
-    bb.rpc.experimental_invalidate([statusTag(null), statusTag("additional")]),
+    bb.rpc.experimental_invalidate([
+      statusTag(null),
+      statusTag("additional"),
+      statusTag("cross-project"),
+    ]),
   );
 }

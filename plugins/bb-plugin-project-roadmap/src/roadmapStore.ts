@@ -8,7 +8,7 @@ import {
 } from "./roadmap";
 
 export type Checkout = { projectId: string; environmentId: string; documentPath: string };
-export type RoadmapSelection = "additional" | null;
+export type RoadmapSelection = "additional" | "cross-project" | null;
 export type Revision = Checkout & { sha256: string; roadmap?: NonNullable<RoadmapSelection> };
 export type Change =
   | { taskId: string; result: Pick<Result, "outcome" | "evidence"> }

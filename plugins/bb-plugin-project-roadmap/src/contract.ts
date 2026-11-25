@@ -12,9 +12,10 @@ import type { Revision, RoadmapSelection } from "./roadmapStore";
 
 export const panelPath = "roadmap";
 export const additionalPanelPath = "additional-roadmap";
+export const crossProjectPanelPath = "cross-project-roadmap";
 
 export function statusTag(selection: RoadmapSelection) {
-  return selection === "additional" ? "roadmap:additional" : "roadmap";
+  return selection ? `roadmap:${selection}` : "roadmap";
 }
 
 export type Snapshot =
@@ -67,7 +68,7 @@ export function documentPath(value: unknown) {
 }
 
 function roadmapSelection(value: unknown): RoadmapSelection {
-  if (value === null || value === "additional") return value;
+  if (value === null || value === "additional" || value === "cross-project") return value;
   throw new InvalidRoadmap("Unknown roadmap selection.");
 }
 

@@ -1,7 +1,7 @@
 import { definePluginApp, experimental_usePluginId, useBbNavigate } from "@get-bb/plugin-sdk/app";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { additionalPanelPath, panelPath } from "./src/contract";
+import { additionalPanelPath, crossProjectPanelPath, panelPath } from "./src/contract";
 import { Dashboard } from "./src/Dashboard";
 import { describeRoadmap } from "./src/roadmap";
 import { mountAfterProjectHeader } from "./src/sidebarMount";
@@ -43,30 +43,40 @@ function SidebarBar({ entry: { path, title, query } }: { entry: RoadmapEntry }) 
   );
 }
 
-function SidebarBars() {
-  const entries = useRoadmaps();
-  const [primary, additional] = entries;
-  const projectId = primary.projectId ?? additional.projectId;
+function ProjectSidebarBars({
+  projectId,
+  entries,
+}: {
+  projectId: string;
+  entries: RoadmapEntry[];
+}) {
   const pluginId = experimental_usePluginId();
   const [host, setHost] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!projectId) {
-      setHost(null);
-      return;
-    }
     const { mount, dispose } = mountAfterProjectHeader(document, projectId, pluginId);
     setHost(mount);
     return dispose;
   }, [projectId, pluginId]);
 
-  if (!host || !projectId) return null;
+  if (!host) return null;
   return createPortal(
-    entries
-      .filter((entry) => entry.projectId === projectId)
-      .map((entry) => <SidebarBar key={entry.path} entry={entry} />),
+    entries.map((entry) => <SidebarBar key={entry.path} entry={entry} />),
     host,
   );
+}
+
+function SidebarBars() {
+  const entriesByProject = new Map<string, RoadmapEntry[]>();
+  for (const entry of useRoadmaps()) {
+    if (!entry.projectId) continue;
+    const entries = entriesByProject.get(entry.projectId) ?? [];
+    entries.push(entry);
+    entriesByProject.set(entry.projectId, entries);
+  }
+  return [...entriesByProject].map(([projectId, entries]) => (
+    <ProjectSidebarBars key={projectId} projectId={projectId} entries={entries} />
+  ));
 }
 
 export default definePluginApp((app) => {
@@ -84,6 +94,14 @@ export default definePluginApp((app) => {
     icon: "ListChecks",
     experimental_hideFromNavigation: true,
     component: ({ subPath }) => <Dashboard subPath={subPath} path={additionalPanelPath} />,
+  });
+  app.slots.navPanel({
+    id: crossProjectPanelPath,
+    path: crossProjectPanelPath,
+    title: "Project Roadmap",
+    icon: "ListChecks",
+    experimental_hideFromNavigation: true,
+    component: ({ subPath }) => <Dashboard subPath={subPath} path={crossProjectPanelPath} />,
   });
   app.slots.experimental_appOverlay({ id: "project-sidebar-bar", component: SidebarBars });
 });
