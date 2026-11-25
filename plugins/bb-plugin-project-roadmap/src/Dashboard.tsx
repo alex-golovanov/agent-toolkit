@@ -6,7 +6,7 @@ import {
   useSdk,
 } from "@get-bb/plugin-sdk/app";
 import { useEffect, useState, type FormEvent } from "react";
-import { additionalPanelPath, contract, panelPath, type Snapshot } from "./contract";
+import { contract, panelPath, type Snapshot } from "./contract";
 import {
   canAdvance,
   describeRoadmap,
@@ -302,13 +302,15 @@ export function Dashboard({
   path?: RoadmapEntry["path"];
 }) {
   const entries = useRoadmaps();
-  const [primaryRoadmap, additionalRoadmap] = entries;
-  const query = path === additionalPanelPath ? additionalRoadmap.query : primaryRoadmap.query;
+  const { query } = entries.find((entry) => entry.path === path) ?? entries[0];
+  const switchable = entries.filter(
+    (entry) => entry.path === panelPath || entry.path === path || entry.projectId,
+  );
   const navigate = useBbNavigate();
   const data = query.data;
-  const navigation = (additionalRoadmap.projectId || path === additionalPanelPath) && (
+  const navigation = switchable.length > 1 && (
     <nav className="roadmap-switcher" aria-label="Roadmaps">
-      {entries.map((entry) => (
+      {switchable.map((entry) => (
         <button
           key={entry.path}
           className="roadmap-button"
