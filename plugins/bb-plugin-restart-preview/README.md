@@ -10,12 +10,12 @@ still apply.
 
 ## Face Punch
 
-Click **Face Punch** beside the microphone in an expanded thread composer to ask the agent to step
-back, check surrounding paths, and verify the original outcome. BB steers the running turn when
-possible and queues the request when it has to wait. Any draft stays in the composer.
+Click **Face Punch** beside the microphone in an expanded thread composer to tell the agent you’re
+unhappy with its work and expect better. BB steers the running turn when possible and queues the
+request when it has to wait. Any draft stays in the composer.
 
-The button sends only **Face Punch** in chat. BB reads the review instructions from its user
-`AGENTS.md` when starting or resuming an agent session. You can also address the agent as **Ray**.
+The button sends only **Face Punch** in chat. BB reads the command instructions from its user
+`AGENTS.md` when starting or resuming an agent session.
 
 The boxing glove glyph is from Hugeicons Free 4.3.5. See the [MIT notice](icons/LICENSE).
 

@@ -36,9 +36,9 @@ export function FacePunchButton() {
         mode: "steer-if-active",
         input: [{ type: "text", text: command, mentions: [] }],
       });
-      toast.success(result.delivery === "queued" ? "Ray review queued." : "Ray review requested.");
+      toast.success(result.delivery === "queued" ? "Face Punch queued." : "Face Punch sent.");
     } catch (error) {
-      toast.error("Couldn’t request a Ray review.", {
+      toast.error("Couldn’t send Face Punch.", {
         description: error instanceof Error ? error.message : undefined,
       });
     } finally {
@@ -50,7 +50,7 @@ export function FacePunchButton() {
   return (
     <button
       type="button"
-      title="Widen the review in this chat"
+      title="Tell the agent to do better"
       className="group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md ps-2.5 pe-3 text-xs font-medium whitespace-nowrap text-foreground transition-colors duration-150 hover:bg-state-hover hover:duration-0 active:bg-state-active focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 max-md:pointer-coarse:h-10"
       disabled={isSending}
       onClick={sendReview}
