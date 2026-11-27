@@ -44,3 +44,21 @@ Rec.709-tagged RGB PNG extracted from a Rec.709 MP4 displayed substantially dark
 even though its underlying RGB values were close to the video canvas values. The sRGB export from
 the player matched on reload. Do not assume that re-tagging or an additional transfer conversion
 is correct for every source. Check the actual review path, especially for HDR or wide-gamut input.
+
+## Resolve a mismatch in the user's playback
+
+If the saved still passes the canvas comparison and the user still sees a mismatch, use their
+actual review surface or supplied screenshot as the appearance reference. A browser-canvas match
+verifies that browser's decode path. Other players and display profiles can render the same
+samples with different tone.
+
+Identify the clip and the screenshot's shown frame before comparing color. Match moving details
+such as bubbles, reflections, and outline positions. A player clock rounded to whole seconds
+cannot identify an exact frame. Crop player controls and convert the screenshot's embedded
+profile to the comparison color space. Compare aligned images of the same frame.
+
+A screenshot frame can be a color reference for a different selected frame in the same clip.
+Keep the selected frame and its native resolution. If a measured tone correction is needed,
+retain it as a separate derivative, check the correction on independent image areas, and show
+it in the user's review surface. Record any correction transferred between frames as an
+estimate. Resolve the visual mismatch before requesting a paid upscale.
