@@ -30,12 +30,23 @@ description: Plan and assemble continuous material-transformation reels from pre
    player before approving it for an upscale. Follow
    [playback-matched still extraction](references/playback-matched-stills.md).
 
-## Upscale and join
+## Upscale, color-match, and join
 
 - Upscale the verified frame, then compare the result with that still for color, shape, detail,
   crop, and dimensions. Preserve the native result. Verify the actual frame sent to the
   transition has the agreed canvas and edge clearance. Retain any required canvas derivative
   separately and disclose the adjustment.
+- Before using the frame as a transition endpoint, compare it with the approved original still
+  of the same material under the same display profile. This is a separate check from matching
+  the paused clip during extraction. Review the full scene and matched crops of the background,
+  subject midtones, highlights, and fine texture. Compare color in representative areas even
+  when the pose or reflections have shifted.
+- Correct visible drift locally where practical. Grade background and subject separately when
+  their hue, saturation, or exposure differ. Review additional areas for seams, clipping, and
+  unwanted color shifts. Improve only the detail present in the frame with restrained local
+  contrast. Retain the native upscale and a separate, tagged correction at the agreed canvas.
+  Show the original, native upscale, and corrected frame together before requesting transition
+  approval. Record which derivative is used at each endpoint.
 - Use the selected shared glass or other material frame as the outgoing end image and incoming
   start image where the cut depends on that pose. Supply the reviewed destination still as the
   other endpoint. Build the transition in one shot and review the actual decoded boundary in
