@@ -67,7 +67,7 @@ describe("Qwen usage", () => {
       resources: [
         {
           id: request.resourceId,
-          providerId: "acp-qwen-code",
+          providerId: "Qwen",
           label: "Qwen",
           accountKey: null,
           scope: { kind: "host", hostId: local.id, hostName: local.name },
