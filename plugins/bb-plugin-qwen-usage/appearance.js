@@ -1,185 +1,176 @@
-import { paths, viewBox } from "./mark.js";
+import { providerName, settingsQuota, sidebarQuota, subscriptionStrip } from "./account-view.js";
 
-const headerSelector = "[data-provider-usage-header]";
-const settingsSelector = 'section[class~="@container/usage-settings"]';
-const allowed = /^(?:all accounts|codex(?:$|\s)|qwen(?:$|\s))/i;
-const glyph = encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
-    viewBox +
-    '" fill="#6474ff">' +
-    paths.map((path) => '<path d="' + path + '"/>').join("") +
-    "</svg>",
-);
+const sidebarHeader = "[data-provider-usage-header]";
+const sidebarBody = sidebarHeader + ' + [role="tabpanel"]';
+const settingsView = 'section[class~="@container/usage-settings"]';
+const providers = ["Codex", "Qwen"];
 
 const styles = `
-[data-qwen-usage-filtered] { display: none !important; }
-section[data-qwen-usage-row] {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
+${sidebarHeader} { display: none !important; }
+${sidebarBody},
+[data-bb-subscription-settings] {
+  container-type: inline-size;
   min-width: 0;
-  position: relative;
+  padding: 0 !important;
+  overflow: hidden;
 }
-section[data-qwen-usage-row] > * { margin-block: 0; }
-section[data-qwen-usage-row] > :first-child { flex: 1 1 0; min-width: 0; }
-section[data-qwen-usage-row="sidebar"]:not(:has([data-qwen-usage-mark]))::before {
-  content: "";
-  width: .8rem;
-  height: .8rem;
-  flex: none;
-  background: center / contain no-repeat url("data:image/svg+xml,${glyph}");
-}
-section[data-qwen-usage-row="sidebar"] > p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-section[data-qwen-usage-row="sidebar"] > button[data-qwen-usage-left] { display: block; position: static; }
-section[data-qwen-usage-row="sidebar"] > button[data-qwen-usage-left] > span:first-child {
+${sidebarBody} > :not([data-bb-subscription-strip]),
+[data-bb-subscription-settings] > :not([data-bb-subscription-strip]) { display: none !important; }
+
+.bb-subscription-strip {
   display: grid;
-  grid-template-columns: max-content minmax(0, auto) max-content max-content;
-  gap: .3rem;
-  align-items: center;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(110px, 1fr);
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
-section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:first-child { display: none; }
-section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:nth-child(2) { display: none; width: 1.5rem; }
-section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:nth-child(3) { grid-column: 3; }
-section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:last-child { min-width: 0; }
-section[data-qwen-usage-row="sidebar"] > button > span:nth-child(2) {
-  position: absolute;
-  inset: 100% 0 auto auto;
-  z-index: 2;
-  padding: .25rem;
-  background: var(--sidebar);
-}
-section[data-qwen-usage-row] [data-qwen-usage-value] { font-size: 0; white-space: nowrap; }
-section[data-qwen-usage-row] [data-qwen-usage-value]::after {
-  content: attr(data-qwen-usage-value);
-  font-size: .6875rem;
-  font-variant-numeric: tabular-nums;
-}
-section[data-qwen-usage-row="settings"] { padding-block: .25rem; }
-section[data-qwen-usage-row="settings"] > :first-child > :first-child { align-items: center; }
-section[data-qwen-usage-row="settings"] h3 + p { display: inline; margin-inline: .4rem 0; }
-section[data-qwen-usage-row="settings"] h3:has(+p) { display: inline; }
-section[data-qwen-usage-row="settings"] h3:has(+p) + p { white-space: nowrap; }
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] {
-  padding: 0;
-  flex: none;
-}
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] > div > div {
-  display: flex;
-  align-items: center;
-  gap: .4rem;
+.bb-subscription-strip::-webkit-scrollbar { display: none; }
+.bb-subscription-strip:focus-visible { outline: 1px solid var(--ring); outline-offset: -2px; }
+.bb-subscription-account {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  height: 54px;
+  padding: 0 12px;
+  min-width: 0;
+  scroll-snap-align: start;
   white-space: nowrap;
 }
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] > div > div > div:nth-child(2) {
-  display: none;
-  width: 2rem;
-  flex: none;
+.bb-subscription-account + .bb-subscription-account { border-left: 1px solid var(--border); }
+.bb-subscription-heading,
+.bb-subscription-meter { display: grid; align-items: center; gap: 6px; min-width: 0; }
+.bb-subscription-heading { grid-template-columns: 14px minmax(0, 1fr) auto; height: 16px; }
+.bb-subscription-meter { grid-template-columns: minmax(0, 1fr) auto; height: 12px; }
+.bb-subscription-mark { width: 13px; height: 13px; color: var(--muted-foreground); }
+.bb-subscription-name {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] :is(div,p) { margin: 0; }
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] > div > div > div:first-child { gap: .4rem; }
-section[data-qwen-usage-row="settings"] [data-qwen-usage-window] > div > div > div:first-child > span:first-child { display: none; }
-html[data-qwen-usage-layout="bar"] section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:nth-child(2),
-html[data-qwen-usage-layout="bar"] section[data-qwen-usage-row="settings"] [data-qwen-usage-window] > div > div > div:nth-child(2) {
-  display: block;
+.bb-subscription-balance,
+.bb-subscription-reset { min-width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.bb-subscription-balance { color: var(--foreground); font-size: 12px; line-height: 1; font-weight: 690; }
+.bb-subscription-reset,
+.bb-subscription-unavailable { color: var(--muted-foreground); font-size: 10px; line-height: 1; }
+.bb-subscription-reset { max-width: 42px; overflow: hidden; text-overflow: ellipsis; }
+.bb-subscription-progress {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 4px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border);
+  color: var(--primary);
 }
-html[data-qwen-usage-layout="minimal"] section[data-qwen-usage-row="sidebar"] > button > span:first-child > span:last-child,
-html[data-qwen-usage-layout="minimal"] section[data-qwen-usage-row="settings"] [data-qwen-usage-window] p {
-  display: none;
+.bb-subscription-progress::-webkit-progress-bar { background: var(--border); }
+.bb-subscription-progress::-webkit-progress-value { background: var(--primary); border-radius: 8px; }
+.bb-subscription-progress::-moz-progress-bar { background: var(--primary); border-radius: 8px; }
+@container (max-width: 228px) {
+  .bb-subscription-strip { grid-auto-columns: minmax(77px, 1fr); }
+  .bb-subscription-account { padding-inline: 7px; }
+  .bb-subscription-heading,
+  .bb-subscription-meter { gap: 4px; }
+  .bb-subscription-heading { grid-template-columns: 11px minmax(0, 1fr) auto; }
+  .bb-subscription-mark { width: 10px; height: 10px; }
+  .bb-subscription-name,
+  .bb-subscription-balance { font-size: 11px; }
+}
+@container (max-width: 185px) {
+  .bb-subscription-heading { grid-template-columns: minmax(0, 1fr) auto; }
+  .bb-subscription-mark { display: none; }
 }
 `;
 
-export function mountUsageAppearance(doc, signal, pluginId = "qwen-usage") {
-  const win = doc.defaultView;
+function collectAccounts(sections, name, quota) {
+  const accounts = Array.from(sections).flatMap((section) => {
+    const provider = name(section);
+    return provider ? [{ provider, quota: quota(section) }] : [];
+  });
+  return providers.flatMap((provider) => {
+    const matches = accounts.filter((account) => account.provider === provider);
+    return matches.length ? matches : [{ provider, quota: null }];
+  });
+}
+
+export function mountUsageAppearance(doc, signal) {
   const style = doc.createElement("style");
   style.textContent = styles;
   doc.head.append(style);
-  let appearance = { layout: "text", showOnlySubscriptions: false };
-  let marked = [];
+  const strips = new Map();
+  const selectedTabs = new WeakSet();
   let scheduled = false;
-  let previousView;
+
+  function render(host, accounts) {
+    const key = JSON.stringify(accounts);
+    const previous = strips.get(host);
+    if (previous?.key === key && previous.strip.parentNode === host) return;
+    const strip = subscriptionStrip(doc, accounts);
+    const scrollLeft = previous?.strip.scrollLeft ?? 0;
+    const focused = doc.activeElement === previous?.strip;
+    if (previous?.strip.parentNode === host) previous.strip.replaceWith(strip);
+    else host.append(strip);
+    strip.scrollLeft = scrollLeft;
+    if (focused) strip.focus({ preventScroll: true });
+    strips.set(host, { key, strip });
+  }
 
   function update() {
     scheduled = false;
     if (signal.aborted) return;
-    const headers = doc.querySelectorAll(headerSelector);
-    const settings = doc.querySelectorAll(settingsSelector);
-    const view = [win.location.pathname, win.location.search, headers.length, settings.length].join(
-      "|",
-    );
-    if (view !== previousView) {
-      previousView = view;
-      void loadAppearance();
-    }
-    const next = new Map();
-    function mark(element, key, value = "") {
-      if (!element) return;
-      if (!next.has(element)) next.set(element, new Map());
-      next.get(element).set(key, value);
-    }
-    mark(doc.documentElement, "layout", appearance.layout);
-    for (const header of headers) {
-      const tabs = Array.from(header.querySelectorAll('[role="tab"]'));
-      if (appearance.showOnlySubscriptions) {
-        for (const tab of tabs) {
-          if (!allowed.test(tab.getAttribute("aria-label") ?? "")) mark(tab, "filtered");
-        }
-        if (tabs.some((tab) => next.has(tab) && tab.getAttribute("aria-selected") === "true")) {
-          tabs.find((tab) => tab.getAttribute("aria-label") === "All accounts")?.click();
-        }
+    const active = new Set();
+    for (const panel of doc.querySelectorAll(sidebarBody)) {
+      const header = panel.previousElementSibling;
+      const all = header.querySelector('[role="tab"][aria-label="All accounts"]');
+      if (all?.getAttribute("aria-selected") === "true") selectedTabs.delete(all);
+      else if (all && !selectedTabs.has(all)) {
+        selectedTabs.add(all);
+        all.click();
       }
-      const panel = header.nextElementSibling;
-      if (!panel?.matches('[role="tabpanel"]')) continue;
-      for (const section of panel.querySelectorAll("section[aria-label]")) {
-        const group = section.getAttribute("aria-label") ?? "";
-        const singleQwen = panel.getAttribute("aria-label")?.endsWith(" Qwen usage");
-        const qwen =
-          singleQwen ||
-          group.startsWith("Qwen ") ||
-          !!section.querySelector("[data-qwen-usage-mark]");
-        if (appearance.showOnlySubscriptions && !qwen && !allowed.test(group)) {
-          if (panel.getAttribute("aria-label")?.endsWith("usage for all accounts")) {
-            mark(section.parentElement, "filtered");
-          }
-        }
-        if (!qwen) continue;
-        mark(section, "row", "sidebar");
-        const usage = section.querySelector("button[aria-expanded]");
-        const used = usage?.getAttribute("aria-label")?.match(/(\d+)% used/)?.[1];
-        if (used !== undefined) {
-          mark(usage, "left");
-          mark(usage.firstElementChild?.children[2], "value", `${100 - Number(used)}% left`);
-        }
+      const label = panel.getAttribute("aria-label") ?? "";
+      const selected = /(?:^|\s)(Codex|Qwen) usage$/.exec(label)?.[1];
+      const sections = panel.querySelectorAll("section[aria-label]:not(.bb-subscription-account)");
+      active.add(panel);
+      render(
+        panel,
+        collectAccounts(
+          sections,
+          (section) => selected ?? providerName(section.getAttribute("aria-label")),
+          sidebarQuota,
+        ),
+      );
+    }
+    for (const root of doc.querySelectorAll(settingsView)) {
+      const groups = root.querySelector('div[class~="divide-y"][class~="divide-border"]');
+      if (!groups) continue;
+      active.add(groups);
+      groups.dataset.bbSubscriptionSettings = "";
+      render(
+        groups,
+        collectAccounts(
+          groups.querySelectorAll("section[aria-labelledby]"),
+          (section) =>
+            providerName(
+              doc.getElementById(section.getAttribute("aria-labelledby"))?.textContent?.trim(),
+            ),
+          settingsQuota,
+        ),
+      );
+    }
+    for (const [host, view] of strips) {
+      if (!active.has(host)) {
+        view.strip.remove();
+        host.removeAttribute("data-bb-subscription-settings");
+        strips.delete(host);
       }
     }
-
-    for (const root of settings) {
-      for (const section of root.querySelectorAll("section[aria-labelledby]")) {
-        const heading = doc.getElementById(section.getAttribute("aria-labelledby"));
-        const label = heading?.textContent?.trim() ?? "";
-        if (appearance.showOnlySubscriptions && !allowed.test(label)) {
-          mark(section.parentElement, "filtered");
-        }
-        if (label !== "Qwen") continue;
-        mark(section, "row", "settings");
-        const window = section.children[1];
-        const value = Array.from(window?.querySelectorAll("span") ?? []).find((span) =>
-          /^\d+(?:\.\d+)?% used$/.test(span.textContent?.trim() ?? ""),
-        );
-        if (!value) continue;
-        const used = Number.parseFloat(value.textContent);
-        mark(window, "window");
-        mark(value, "value", `${Math.round(100 - used)}% left`);
-      }
-    }
-
-    for (const [node, keys] of marked) {
-      for (const [key] of keys) {
-        if (!next.get(node)?.has(key)) node.removeAttribute("data-qwen-usage-" + key);
-      }
-    }
-    for (const [node, keys] of next) {
-      for (const [key, value] of keys) node.setAttribute("data-qwen-usage-" + key, value);
-    }
-    marked = Array.from(next);
   }
 
   function queueUpdate() {
@@ -188,58 +179,7 @@ export function mountUsageAppearance(doc, signal, pluginId = "qwen-usage") {
     queueMicrotask(update);
   }
 
-  function navigateTabs(event) {
-    if (
-      !appearance.showOnlySubscriptions ||
-      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-    )
-      return;
-    const tab = event.target.closest?.('[role="tab"]');
-    const header = tab?.closest(headerSelector);
-    if (!header) return;
-    const tabs = Array.from(
-      header.querySelectorAll('[role="tab"]:not([data-qwen-usage-filtered])'),
-    );
-    const index = tabs.indexOf(tab);
-    if (index < 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const offset = event.key === "ArrowLeft" ? -1 : 1;
-    const selected =
-      event.key === "Home"
-        ? tabs[0]
-        : event.key === "End"
-          ? tabs.at(-1)
-          : tabs[(index + offset + tabs.length) % tabs.length];
-    selected.click();
-    selected.focus();
-  }
-
-  async function loadAppearance() {
-    try {
-      const response = await win.fetch(
-        "/api/v1/plugins/" + encodeURIComponent(pluginId) + "/rpc/getAppearance",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: "{}",
-          signal,
-        },
-      );
-      const { result } = await response.json();
-      if (
-        typeof result?.showOnlySubscriptions === "boolean" &&
-        ["text", "bar", "minimal"].includes(result.layout)
-      ) {
-        appearance = result;
-        queueUpdate();
-      }
-    } catch {
-      // Keep the default layout when the plugin settings are unavailable.
-    }
-  }
-
-  const observer = new win.MutationObserver(queueUpdate);
+  const observer = new doc.defaultView.MutationObserver(queueUpdate);
   observer.observe(doc.body, {
     subtree: true,
     childList: true,
@@ -247,15 +187,12 @@ export function mountUsageAppearance(doc, signal, pluginId = "qwen-usage") {
     attributes: true,
     attributeFilter: ["aria-selected", "aria-label"],
   });
-  win.addEventListener("focus", loadAppearance);
-  doc.addEventListener("keydown", navigateTabs, true);
   queueUpdate();
   return () => {
     observer.disconnect();
-    win.removeEventListener("focus", loadAppearance);
-    doc.removeEventListener("keydown", navigateTabs, true);
-    for (const [node, keys] of marked) {
-      for (const [key] of keys) node.removeAttribute("data-qwen-usage-" + key);
+    for (const [host, view] of strips) {
+      view.strip.remove();
+      host.removeAttribute("data-bb-subscription-settings");
     }
     style.remove();
   };

@@ -31,7 +31,7 @@ describe("Qwen usage", () => {
     const snapshot = { status: "ok", remainingPercent: 96, resetAt, accountId: "qwen-test" };
     const reading = readCollectorOutput("", "BB_QWEN_USAGE " + JSON.stringify(snapshot) + "\n");
     expect(reading.accountKey).toBe("qwen:qwen-test");
-    expect(reading.usage.accountEmail).toBe("qwen-test");
+    expect(reading.usage.accountEmail).toBeNull();
     expect(reading.usage.windows[0].usedPercent).toBe(4);
   });
 

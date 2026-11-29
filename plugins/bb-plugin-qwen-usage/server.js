@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { browserScript } from "./browser.js";
-import { listMethod, getMethod, appearanceContract, contract } from "./contract.js";
+import { listMethod, getMethod, contract } from "./contract.js";
 
 const resourceId = "qwen-weekly";
 const fields = { accountEmail: null, planLabel: null, plan: null };
@@ -34,8 +34,6 @@ export function toMeasurement(result, observedAt = Date.now()) {
       observedAt,
       usage: {
         ...fields,
-        // Provider Usage renders this string as the account label for a host resource.
-        accountEmail: accountId,
         status: "ok",
         windows: [
           {
@@ -92,30 +90,12 @@ export function registerUsage(bb, readUsage = collect) {
       label: "BB machine ID (optional when there is one local machine)",
       default: "",
     },
-    showOnlySubscriptions: {
-      type: "boolean",
-      label: "Show only Qwen and Codex in Provider Usage",
-      default: false,
-    },
-    layout: {
-      type: "select",
-      label: "Qwen row",
-      options: ["text", "bar", "minimal"],
-      default: "text",
-    },
   });
   let activeProfile = "";
   let last;
   let pending;
   const lifetime = new AbortController();
   bb.onDispose(() => lifetime.abort());
-
-  bb.rpc.register(appearanceContract, {
-    async getAppearance() {
-      const { showOnlySubscriptions, layout } = await settings.get();
-      return { showOnlySubscriptions, layout };
-    },
-  });
 
   const profiles = async () => {
     const { profileId } = await settings.get();
@@ -170,8 +150,13 @@ export function registerUsage(bb, readUsage = collect) {
         if (!input.refresh) {
           if (!last) {
             const saved = await bb.storage.kv.get(lastReadingKey);
-            if (saved?.profileId === profileId && activeProfile === profileId)
-              last = saved.measurement;
+            if (saved?.profileId === profileId && activeProfile === profileId) {
+              const { measurement } = saved;
+              last = {
+                ...measurement,
+                usage: { ...measurement.usage, accountEmail: null },
+              };
+            }
           }
           const reset = last?.usage.windows?.[0]?.resetsAt;
           if (reset && Date.parse(reset) <= Date.now()) last = undefined;
