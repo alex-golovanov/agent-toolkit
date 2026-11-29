@@ -11,11 +11,12 @@
   },
   "bb": {
     "name": "Qwen Usage",
-    "description": "Read the weekly subscription balance from a dedicated signed-in Ego profile.",
+    "description": "Show your Qwen weekly balance and account in BB.",
     "branding": {
       "icon": "CircleGauge"
     },
     "server": "./server.js",
-    "skills": []
+    "skills": [],
+    "app": "./app.tsx"
   }
 }

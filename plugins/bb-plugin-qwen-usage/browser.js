@@ -36,7 +36,11 @@ export async function fetchInPage() {
   if (!Number.isFinite(remainingPercent) || !Number.isSafeInteger(resetAt)) {
     return { status: "error" };
   }
-  return { status: "ok", remainingPercent, resetAt };
+  const accountId =
+    typeof window.userId === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{1,127}$/.test(window.userId)
+      ? window.userId
+      : null;
+  return { status: "ok", remainingPercent, resetAt, accountId };
 }
 
 export function browserScript(profileId, runId) {
@@ -48,9 +52,10 @@ try {
   await page.goto("https://chat.qwen.ai/settings/usage-billing", { timeout: 12_000 });
   await page.waitForFunction(() =>
     location.origin !== "https://chat.qwen.ai" ||
-    performance.getEntriesByType("resource").some((entry) =>
-      entry.name.split("?")[0] === "https://sg-entitlement.qwen.com/api/entitlement/agent/usage"
-    ), undefined, { timeout: 8_000 }).catch(() => undefined);
+    (typeof window.userId === "string" && window.userId.length > 0 &&
+      performance.getEntriesByType("resource").some((entry) =>
+        entry.name.split("?")[0] === "https://sg-entitlement.qwen.com/api/entitlement/agent/usage"
+      )), undefined, { timeout: 8_000 }).catch(() => undefined);
   const result = await page.evaluate(${fetchInPage.toString()});
   console.log("BB_QWEN_USAGE " + JSON.stringify(result));
 } finally {
