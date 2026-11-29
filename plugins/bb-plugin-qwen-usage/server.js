@@ -115,7 +115,8 @@ export function registerUsage(bb, readUsage = collect) {
             ? [
                 {
                   id: resourceId,
-                  providerId: "acp-qwen-code",
+                  // BB uses the usage source ID as the title for unregistered usage providers.
+                  providerId: "Qwen",
                   label: "Qwen",
                   accountKey: null,
                   scope: { kind: "host", hostId: machine.id, hostName: machine.name },
