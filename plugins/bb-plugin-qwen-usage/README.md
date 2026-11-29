@@ -13,9 +13,11 @@ plugin SDK. Its two account lines show the provider name, percentage used, fille
 time. Additional accounts scroll within the same horizontal row. The plugin prefers a weekly window
 and uses BB's discoverable `provider-usage.v1` contract for Codex usage sources.
 
-**Settings → Plugins → Qwen Usage** has **Refresh usage**. It opens a temporary Qwen tab so the web
-app can renew its token. Opening the sidebar panel reads cached Qwen usage. Background reads expire
-the last reading at the weekly reset.
+The BB server refreshes Qwen usage every five minutes while the plugin is enabled, even with the
+sidebar closed. Each refresh briefly opens a Qwen tab in the configured Ego profile so the web app
+can renew its token. The panel keeps the last successful reading through temporary failures and
+expires it at the weekly reset. **Settings → Plugins → Qwen Usage → Refresh usage** requests an
+immediate refresh.
 
 The original **Provider usage** action is available from the sidebar's **More** menu when hidden.
 Settings → Appearance → Sidebar footer controls both actions.
