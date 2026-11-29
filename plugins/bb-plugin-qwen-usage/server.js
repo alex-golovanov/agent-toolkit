@@ -73,6 +73,11 @@ export function registerUsage(bb, readUsage = collect) {
       label: "Dedicated Ego profile ID",
       default: "",
     },
+    hostId: {
+      type: "string",
+      label: "BB machine ID (optional when there is one local machine)",
+      default: "",
+    },
   });
   let activeProfile = "";
   let last;
@@ -96,17 +101,24 @@ export function registerUsage(bb, readUsage = collect) {
     contract,
     {
       async [listMethod]() {
-        const configured = await profiles();
+        const { hostId } = await settings.get();
+        const machines = (await bb.sdk.hosts.list()).filter(
+          (host) => host.type === "persistent" && host.machineProviderId === null,
+        );
+        const machine = hostId.trim()
+          ? machines.find((host) => host.id === hostId.trim())
+          : machines.length === 1
+            ? machines[0]
+            : undefined;
         return {
-          label: "Qwen",
-          resources: configured
+          resources: machine
             ? [
                 {
                   id: resourceId,
                   providerId: "acp-qwen-code",
                   label: "Qwen",
                   accountKey: null,
-                  scope: { kind: "shared" },
+                  scope: { kind: "host", hostId: machine.id, hostName: machine.name },
                 },
               ]
             : [],
@@ -114,8 +126,14 @@ export function registerUsage(bb, readUsage = collect) {
       },
       async [getMethod](input) {
         const profileId = await profiles();
-        if (input.resourceId !== resourceId || !profileId)
-          throw new Error("Qwen usage isn’t configured.");
+        if (input.resourceId !== resourceId) throw new Error("Qwen usage resource not found.");
+        if (!profileId) {
+          return {
+            accountKey: null,
+            observedAt: null,
+            usage: { ...fields, status: "unauthenticated" },
+          };
+        }
         if (!input.refresh) {
           const reset = last?.usage.windows?.[0]?.resetsAt;
           if (reset && Date.parse(reset) <= Date.now()) last = undefined;

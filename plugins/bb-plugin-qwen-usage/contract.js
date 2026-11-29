@@ -48,6 +48,7 @@ const measurement = object({
         windows: { type: "array", items: window },
       }),
       object({ ...accountFields, status: { const: "expired" } }),
+      object({ ...accountFields, status: { const: "unauthenticated" } }),
       object({ ...accountFields, status: { const: "error" }, message: string }),
     ],
   },
@@ -57,15 +58,14 @@ const resource = object({
   providerId: string,
   label: string,
   accountKey: nullableString,
-  scope: object({ kind: { const: "shared" } }),
+  scope: object({ kind: { const: "host" }, hostId: string, hostName: string }),
 });
 
 export const contract = {
   [listMethod]: {
     input: schema({ type: "object", additionalProperties: false }, empty),
-    output: schema(
-      object({ label: string, resources: { type: "array", items: resource } }),
-      (value) => typeof value?.label === "string" && Array.isArray(value?.resources),
+    output: schema(object({ resources: { type: "array", items: resource } }), (value) =>
+      Array.isArray(value?.resources),
     ),
   },
   [getMethod]: {
@@ -76,7 +76,8 @@ export const contract = {
     output: schema(
       measurement,
       (value) =>
-        value?.accountKey === null && ["ok", "error", "expired"].includes(value?.usage?.status),
+        value?.accountKey === null &&
+        ["ok", "error", "expired", "unauthenticated"].includes(value?.usage?.status),
     ),
   },
 };

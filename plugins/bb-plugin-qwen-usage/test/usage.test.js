@@ -28,6 +28,14 @@ describe("Qwen usage", () => {
 
   test("background reads stay passive and manual refresh coalesces", async () => {
     let profileId = "dedicated-profile";
+    let hostId = "";
+    const local = {
+      id: "host_local",
+      name: "Local Mac",
+      type: "persistent",
+      machineProviderId: null,
+    };
+    const hosts = [local];
     let handlers;
     let attempts = 0;
     let complete;
@@ -39,7 +47,8 @@ describe("Qwen usage", () => {
     registerUsage(
       {
         onDispose() {},
-        settings: { define: () => ({ get: async () => ({ profileId }) }) },
+        settings: { define: () => ({ get: async () => ({ profileId, hostId }) }) },
+        sdk: { hosts: { list: async () => hosts } },
         rpc: {
           register: (_contract, value) => {
             handlers = value;
@@ -54,7 +63,17 @@ describe("Qwen usage", () => {
       },
     );
     const request = { resourceId: "qwen-weekly" };
-    expect((await handlers[listMethod]()).resources).toHaveLength(1);
+    expect(await handlers[listMethod]()).toEqual({
+      resources: [
+        {
+          id: request.resourceId,
+          providerId: "acp-qwen-code",
+          label: "Qwen",
+          accountKey: null,
+          scope: { kind: "host", hostId: local.id, hostName: local.name },
+        },
+      ],
+    });
     expect((await handlers[getMethod]({ ...request, refresh: false })).usage.status).toBe("error");
     expect(attempts).toBe(0);
     const first = handlers[getMethod]({ ...request, refresh: true });
@@ -67,11 +86,15 @@ describe("Qwen usage", () => {
     expect(await handlers[getMethod]({ ...request, refresh: false })).toEqual(reading);
     expect(attempts).toBe(1);
     profileId = "";
-    expect((await handlers[listMethod]()).resources).toHaveLength(0);
-    await expect(handlers[getMethod]({ ...request, refresh: true })).rejects.toThrow(
-      "isn’t configured",
+    expect((await handlers[listMethod]()).resources).toHaveLength(1);
+    expect((await handlers[getMethod]({ ...request, refresh: true })).usage.status).toBe(
+      "unauthenticated",
     );
     expect(attempts).toBe(1);
+    hosts.push({ ...local, id: "host_other" });
+    expect(await handlers[listMethod]()).toEqual({ resources: [] });
+    hostId = local.id;
+    expect((await handlers[listMethod]()).resources[0].scope.hostId).toBe(local.id);
   });
 
   test("the browser request returns quota fields only", async () => {
