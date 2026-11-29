@@ -8,6 +8,10 @@ const object = (properties) => ({ type: "object", properties, required: Object.k
 function schema(json, valid) {
   const convert = () => json;
   return {
+    parse(value) {
+      if (!valid(value)) throw new Error("Invalid Qwen usage value.");
+      return value;
+    },
     "~standard": {
       version: 1,
       vendor: "qwen-usage",
@@ -78,6 +82,51 @@ export const contract = {
       (value) =>
         (value?.accountKey === null || typeof value?.accountKey === "string") &&
         ["ok", "error", "expired", "unauthenticated"].includes(value?.usage?.status),
+    ),
+  },
+};
+
+export const sourceInventory = schema(
+  object({ resources: { type: "array", items: { type: "object" } } }),
+  (value) =>
+    Array.isArray(value?.resources) &&
+    value.resources.every(
+      (resource) => typeof resource?.id === "string" && typeof resource.providerId === "string",
+    ),
+);
+
+export const sourceMeasurement = schema(
+  object({ usage: { type: "object" } }),
+  (value) =>
+    typeof value?.usage?.status === "string" &&
+    (value.usage.status !== "ok" || Array.isArray(value.usage.windows)),
+);
+
+export const panelContract = {
+  getPanelUsage: {
+    input: schema(
+      object({ refresh: { type: "boolean" } }),
+      (value) => typeof value?.refresh === "boolean",
+    ),
+    output: schema(
+      {
+        type: "array",
+        items: object({
+          provider: { enum: ["Codex", "Qwen"] },
+          used: { type: ["integer", "null"] },
+          resetAt: nullableString,
+          windowLabel: nullableString,
+        }),
+      },
+      (value) =>
+        Array.isArray(value) &&
+        value.every(
+          (account) =>
+            ["Codex", "Qwen"].includes(account?.provider) &&
+            (account.used === null || Number.isInteger(account.used)) &&
+            (account.resetAt === null || typeof account.resetAt === "string") &&
+            (account.windowLabel === null || typeof account.windowLabel === "string"),
+        ),
     ),
   },
 };

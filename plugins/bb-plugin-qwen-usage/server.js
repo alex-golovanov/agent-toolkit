@@ -4,7 +4,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { browserScript } from "./browser.js";
-import { listMethod, getMethod, contract } from "./contract.js";
+import { listMethod, getMethod, panelContract, contract } from "./contract.js";
+import { codexAccounts, panelAccount } from "./panel-usage.js";
 
 const resourceId = "qwen-weekly";
 const fields = { accountEmail: null, planLabel: null, plan: null };
@@ -109,19 +110,78 @@ export function registerUsage(bb, readUsage = collect) {
     return current;
   };
 
+  async function getMachine() {
+    const { hostId } = await settings.get();
+    const machines = (await bb.sdk.hosts.list()).filter(
+      (host) => host.type === "persistent" && host.machineProviderId === null,
+    );
+    return hostId.trim()
+      ? machines.find((host) => host.id === hostId.trim())
+      : machines.length === 1
+        ? machines[0]
+        : undefined;
+  }
+
+  async function getReading(refresh) {
+    const profileId = await profiles();
+    if (!profileId) {
+      return {
+        accountKey: null,
+        observedAt: null,
+        usage: { ...fields, status: "unauthenticated" },
+      };
+    }
+    if (!refresh) {
+      if (!last) {
+        const saved = await bb.storage.kv.get(lastReadingKey);
+        if (saved?.profileId === profileId && activeProfile === profileId) {
+          const { measurement } = saved;
+          last = {
+            ...measurement,
+            usage: { ...measurement.usage, accountEmail: null },
+          };
+        }
+      }
+      const reset = last?.usage.windows?.[0]?.resetsAt;
+      if (reset && Date.parse(reset) <= Date.now()) last = undefined;
+      return last ?? unavailable("Refresh to read Qwen’s weekly balance.");
+    }
+    if (pending) return pending.promise;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([lifetime.signal, controller.signal]);
+    const promise = readUsage(profileId, signal)
+      .then(async (reading) => {
+        if (signal.aborted) return unavailable("Qwen usage settings changed during refresh.");
+        if (reading.usage.status !== "error") {
+          await bb.storage.kv.set(lastReadingKey, { profileId, measurement: reading });
+          if (!signal.aborted) last = reading;
+        }
+        return reading;
+      })
+      .catch(() => unavailable("Couldn’t read the dedicated Qwen profile in Ego Browser."))
+      .finally(() => {
+        if (pending?.promise === promise) pending = undefined;
+      });
+    pending = { promise, controller };
+    return promise;
+  }
+
+  bb.rpc.register(panelContract, {
+    async getPanelUsage({ refresh }) {
+      const [machine, qwen] = await Promise.allSettled([getMachine(), getReading(refresh)]);
+      const hostId = machine.status === "fulfilled" ? machine.value?.id : undefined;
+      const codex = await codexAccounts(bb, hostId, refresh).catch(() => [
+        panelAccount("Codex", null),
+      ]);
+      return [...codex, panelAccount("Qwen", qwen.status === "fulfilled" ? qwen.value : null)];
+    },
+  });
+
   bb.rpc.register(
     contract,
     {
       async [listMethod]() {
-        const { hostId } = await settings.get();
-        const machines = (await bb.sdk.hosts.list()).filter(
-          (host) => host.type === "persistent" && host.machineProviderId === null,
-        );
-        const machine = hostId.trim()
-          ? machines.find((host) => host.id === hostId.trim())
-          : machines.length === 1
-            ? machines[0]
-            : undefined;
+        const machine = await getMachine();
         return {
           resources: machine
             ? [
@@ -137,49 +197,9 @@ export function registerUsage(bb, readUsage = collect) {
             : [],
         };
       },
-      async [getMethod](input) {
-        const profileId = await profiles();
-        if (input.resourceId !== resourceId) throw new Error("Qwen usage resource not found.");
-        if (!profileId) {
-          return {
-            accountKey: null,
-            observedAt: null,
-            usage: { ...fields, status: "unauthenticated" },
-          };
-        }
-        if (!input.refresh) {
-          if (!last) {
-            const saved = await bb.storage.kv.get(lastReadingKey);
-            if (saved?.profileId === profileId && activeProfile === profileId) {
-              const { measurement } = saved;
-              last = {
-                ...measurement,
-                usage: { ...measurement.usage, accountEmail: null },
-              };
-            }
-          }
-          const reset = last?.usage.windows?.[0]?.resetsAt;
-          if (reset && Date.parse(reset) <= Date.now()) last = undefined;
-          return last ?? unavailable("Refresh to read Qwen’s weekly balance.");
-        }
-        if (pending) return pending.promise;
-        const controller = new AbortController();
-        const signal = AbortSignal.any([lifetime.signal, controller.signal]);
-        const promise = readUsage(profileId, signal)
-          .then(async (reading) => {
-            if (signal.aborted) return unavailable("Qwen usage settings changed during refresh.");
-            if (reading.usage.status !== "error") {
-              await bb.storage.kv.set(lastReadingKey, { profileId, measurement: reading });
-              if (!signal.aborted) last = reading;
-            }
-            return reading;
-          })
-          .catch(() => unavailable("Couldn’t read the dedicated Qwen profile in Ego Browser."))
-          .finally(() => {
-            if (pending?.promise === promise) pending = undefined;
-          });
-        pending = { promise, controller };
-        return promise;
+      async [getMethod]({ resourceId: requested, refresh }) {
+        if (requested !== resourceId) throw new Error("Qwen usage resource not found.");
+        return getReading(refresh);
       },
     },
     {
