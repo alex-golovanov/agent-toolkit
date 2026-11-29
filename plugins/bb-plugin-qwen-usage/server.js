@@ -94,6 +94,7 @@ export function registerUsage(bb, readUsage = collect) {
   });
   let activeProfile = "";
   let last;
+  let lastFailure;
   let pending;
   const lifetime = new AbortController();
   bb.onDispose(() => lifetime.abort());
@@ -104,6 +105,7 @@ export function registerUsage(bb, readUsage = collect) {
     if (current !== activeProfile) {
       activeProfile = current;
       last = undefined;
+      lastFailure = undefined;
       pending?.controller.abort();
       pending = undefined;
     }
@@ -134,7 +136,7 @@ export function registerUsage(bb, readUsage = collect) {
     if (!refresh) {
       if (!last) {
         const saved = await bb.storage.kv.get(lastReadingKey);
-        if (saved?.profileId === profileId && activeProfile === profileId) {
+        if (!last && saved?.profileId === profileId && activeProfile === profileId) {
           const { measurement } = saved;
           last = {
             ...measurement,
@@ -143,28 +145,40 @@ export function registerUsage(bb, readUsage = collect) {
         }
       }
       const reset = last?.usage.windows?.[0]?.resetsAt;
-      if (reset && Date.parse(reset) <= Date.now()) last = undefined;
-      return last ?? unavailable("Refresh to read Qwen’s weekly balance.");
+      const valid = reset && Date.parse(reset) > Date.now() ? last : undefined;
+      return valid ?? lastFailure ?? unavailable("Waiting for the first Qwen usage reading.");
     }
     if (pending) return pending.promise;
     const controller = new AbortController();
     const signal = AbortSignal.any([lifetime.signal, controller.signal]);
-    const promise = readUsage(profileId, signal)
+    const promise = Promise.resolve()
+      .then(() => readUsage(profileId, signal))
       .then(async (reading) => {
         if (signal.aborted) return unavailable("Qwen usage settings changed during refresh.");
-        if (reading.usage.status !== "error") {
+        if (reading.usage.status === "ok") {
           await bb.storage.kv.set(lastReadingKey, { profileId, measurement: reading });
           if (!signal.aborted) last = reading;
         }
+        if (!signal.aborted) lastFailure = reading.usage.status === "ok" ? undefined : reading;
         return reading;
       })
-      .catch(() => unavailable("Couldn’t read the dedicated Qwen profile in Ego Browser."))
+      .catch(() => {
+        const failure = unavailable("Couldn’t read the dedicated Qwen profile in Ego Browser.");
+        if (!signal.aborted) lastFailure = failure;
+        return failure;
+      })
       .finally(() => {
         if (pending?.promise === promise) pending = undefined;
       });
     pending = { promise, controller };
     return promise;
   }
+
+  bb.background.schedule("refresh-weekly-usage", "*/5 * * * *", async () => {
+    const { usage } = await getReading(true);
+    if (usage.status === "error") throw new Error(usage.message);
+    if (usage.status === "expired") throw new Error("The Qwen session in Ego Browser has expired.");
+  });
 
   bb.rpc.register(panelContract, {
     async getPanelUsage({ refresh }) {
