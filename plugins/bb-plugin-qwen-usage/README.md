@@ -1,18 +1,22 @@
 # Qwen Usage
 
-Shows Qwen's weekly Agent usage in BB's Provider Usage view. It uses the web sign-in for the Qwen
-subscription. The bearer stays in the browser and the collector returns only the balance and reset
-time.
+Shows Qwen's weekly Agent usage and account ID in BB's Provider Usage view. The collector uses the
+selected Ego profile's existing Qwen session. The bearer stays in Ego. BB stores the account ID,
+quota percentage, and reset time.
 
-## Setup
+## Provider Usage
 
-Create a dedicated Ego profile for Qwen Usage and sign in at
-[Qwen Usage](https://chat.qwen.ai/settings/usage-billing). Set the plugin's **Dedicated Ego profile
-ID** to that profile's ID. Ego must be available on the local BB server host. The collector uses the
-existing Ego CLI in `~/.local/bin`. When BB lists more than one unmanaged machine, set **BB machine
-ID** to the machine that runs the local BB server and Ego Browser. Qwen appears under that machine.
+Set **Ego profile ID** to the profile that holds the Qwen session. When BB lists multiple unmanaged
+machines, set **BB machine ID** to the one running the local BB server and Ego Browser.
 
-Open BB's **Provider Usage**, choose **Qwen**, and click **Refresh**. A manual refresh opens and
-closes a temporary Qwen tab in the dedicated profile. Qwen can renew its web token on page load. If
-the session expires, sign in again in that profile. Background reads use the last measurement from
-the running plugin and discard it when the weekly window ends.
+A manual refresh in **Provider Usage** opens a temporary Qwen tab. Qwen can renew its web token on
+page load. Background reads use the last successful weekly reading until its reset. BB shows an
+expired state if Qwen ends the session.
+
+**Qwen row** offers `text` (percentage and reset), `bar` (percentage, reset, and a slim usage bar),
+and `minimal` (percentage). The **Show only Qwen and Codex in Provider Usage** setting filters the
+usage display.
+
+The Qwen mark is adapted from the
+[Qwen Code desktop logo](https://github.com/QwenLM/qwen-code/blob/main/packages/desktop/bootstrap/qwen-code-logo.svg),
+provided under the terms in [LICENSE-QWEN](./LICENSE-QWEN).

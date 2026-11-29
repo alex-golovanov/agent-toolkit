@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fetchInPage } from "../browser.js";
 import { getMethod, listMethod } from "../contract.js";
-import { registerUsage, toMeasurement } from "../server.js";
+import { readCollectorOutput, registerUsage, toMeasurement } from "../server.js";
 
 describe("Qwen usage", () => {
   test("maps percent left and the millisecond reset to a weekly window", () => {
@@ -24,6 +24,15 @@ describe("Qwen usage", () => {
     expect(
       toMeasurement({ status: "ok", remainingPercent: 1, resetAt: 99 }, 100).usage.status,
     ).toBe("error");
+  });
+
+  test("uses the framed quota result when Ego writes it to stderr", () => {
+    const resetAt = Date.now() + 60_000;
+    const snapshot = { status: "ok", remainingPercent: 96, resetAt, accountId: "qwen-test" };
+    const reading = readCollectorOutput("", "BB_QWEN_USAGE " + JSON.stringify(snapshot) + "\n");
+    expect(reading.accountKey).toBe("qwen:qwen-test");
+    expect(reading.usage.accountEmail).toBe("qwen-test");
+    expect(reading.usage.windows[0].usedPercent).toBe(4);
   });
 
   test("background reads stay passive and manual refresh coalesces", async () => {
@@ -49,6 +58,7 @@ describe("Qwen usage", () => {
         onDispose() {},
         settings: { define: () => ({ get: async () => ({ profileId, hostId }) }) },
         sdk: { hosts: { list: async () => hosts } },
+        storage: { kv: { get: async () => undefined, set: async () => {} } },
         rpc: {
           register: (_contract, value) => {
             handlers = value;
@@ -100,6 +110,7 @@ describe("Qwen usage", () => {
   test("the browser request returns quota fields only", async () => {
     const page = {
       location: { origin: "https://chat.qwen.ai" },
+      window: { userId: "qwen-test" },
       localStorage: {
         getItem: () => JSON.stringify({ token: "fixture", expiresAt: Date.now() + 60_000 }),
       },
@@ -123,6 +134,7 @@ describe("Qwen usage", () => {
       status: "ok",
       remainingPercent: 96,
       resetAt: 1796559600000,
+      accountId: "qwen-test",
     });
   });
 });

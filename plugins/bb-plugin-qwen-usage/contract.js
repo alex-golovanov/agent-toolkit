@@ -76,8 +76,23 @@ export const contract = {
     output: schema(
       measurement,
       (value) =>
-        value?.accountKey === null &&
+        (value?.accountKey === null || typeof value?.accountKey === "string") &&
         ["ok", "error", "expired", "unauthenticated"].includes(value?.usage?.status),
+    ),
+  },
+};
+
+export const appearanceContract = {
+  getAppearance: {
+    input: schema({ type: "object", additionalProperties: false }, empty),
+    output: schema(
+      object({
+        showOnlySubscriptions: { type: "boolean" },
+        layout: { enum: ["text", "bar", "minimal"] },
+      }),
+      (value) =>
+        typeof value?.showOnlySubscriptions === "boolean" &&
+        ["text", "bar", "minimal"].includes(value.layout),
     ),
   },
 };
