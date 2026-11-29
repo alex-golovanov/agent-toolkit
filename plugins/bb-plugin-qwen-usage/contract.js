@@ -81,18 +81,3 @@ export const contract = {
     ),
   },
 };
-
-export const appearanceContract = {
-  getAppearance: {
-    input: schema({ type: "object", additionalProperties: false }, empty),
-    output: schema(
-      object({
-        showOnlySubscriptions: { type: "boolean" },
-        layout: { enum: ["text", "bar", "minimal"] },
-      }),
-      (value) =>
-        typeof value?.showOnlySubscriptions === "boolean" &&
-        ["text", "bar", "minimal"].includes(value.layout),
-    ),
-  },
-};

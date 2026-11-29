@@ -9,7 +9,7 @@ function QwenMark({ className }: { className?: string }) {
       className={className}
       data-qwen-usage-mark=""
       viewBox={viewBox}
-      fill="#6474ff"
+      fill="currentColor"
     >
       {paths.map((path) => (
         <path key={path} d={path} />
@@ -26,6 +26,6 @@ export default definePluginApp((app) => {
   });
   app.contentScripts.register({
     id: "qwen-usage-appearance",
-    mount: ({ signal, pluginId }) => mountUsageAppearance(document, signal, pluginId),
+    mount: ({ signal }) => mountUsageAppearance(document, signal),
   });
 });
