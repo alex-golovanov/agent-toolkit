@@ -21,6 +21,8 @@ Tab Close Right and uses BB's existing build tools without adding package depend
 
 [Trace](skills/trace/SKILL.md) turns a source image into a registered line drawing. [Sketch-led Images](skills/sketch-led-images/SKILL.md) uses a sketch to hold composition across fresh renders while images or written direction supply the style. Each skill includes its own prompts.
 
+[Motion Series](skills/motion-series/SKILL.md) prepares ordered keyframes for a shot, segmented video, or emotion study. It uses Sketch-led Images for individual stills and reviews continuity across the sequence.
+
 ## Preview Library
 
 The [preview-library skill](skills/preview-library/SKILL.md) publishes immutable HTML snapshots
