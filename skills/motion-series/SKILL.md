@@ -23,11 +23,13 @@ When the user points to a specific panel or corrects the scale of a movement, ma
 
 If the user asks to **see motion**, use the approved method to show a short, continuous, playable shot through the change. Inspect the lead-in, peak and follow-through. For a request for a larger movement, check that its physical excursion grew and that the difference reads from the viewing camera. A tool setting, an old clip, a still comparison or a cut between unrelated tests cannot establish that the revised movement works. If it misses, name the visible miss and correct that same shot within the agreed method and limits.
 
-Lead the handoff with the playable result. Record separately what the user liked, what they accepted, and what still needs to be shown. Interest in a tool or a side study does not settle the original motion brief.
+Lead the handoff with the playable result. Record separately what the user liked, what they accepted, and what still needs to be shown. A user can approve a framing change and still leave the direction of the sequence open. Interest in a tool or a side study does not settle the original motion brief.
 
 ## Agree on the sequence before production
 
 Gather the starting scene, destination, meaningful changes in between, and what must carry across them. Resolve appearance from the user's descriptions, supplied images, and named project cards. Establish framing, sketch method, success criteria, and operating limits at intake. Use existing decisions and delegated choices. Show the brief and resolve consequential gaps before preparing new assets.
+
+When the user asks for a story, settle the action and its payoff in the brief before making more frames. Describe what the material's movement causes or reveals and how the viewer will recognize that consequence in the closing beat.
 
 Give each keyframe a stable ID. In the project's existing task record, keep one row per frame with its beat, shot or segment, camera and subject state, intended change from the preceding frame, and sketch and render versions. Include timestamps or durations when specified. Add a frame where an endpoint pair would leave a consequential action, expression, camera change, or cut ambiguous.
 
