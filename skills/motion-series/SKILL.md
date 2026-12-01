@@ -7,6 +7,10 @@ description: Plan, stage, and review an ordered series of still keyframes for se
 
 Use Motion Series when the relationship between successive frames matters. The deliverable is an ordered set of stills and a map of how they connect. For alternate styles of a single composition, use [Sketch-led Images](../sketch-led-images/SKILL.md) directly.
 
+**NEVER USE A PROCEDURAL APPROXIMATION WITHOUT THE USER’S EXPLICIT APPROVAL FOR THAT METHOD.**
+
+If the agreed method cannot produce the required sketch or motion, explain the gap before making a substitute. Describe what the proposed approximation would invent and wait for the user’s decision. A request to try again, or approval to use a tool such as Blender, does not authorize inventing substitute geometry or motion.
+
 ## Read the motion study as a whole
 
 First ask: **What makes this motion study? What is this about?** Look at the whole board and its brief before separating panels, assigning times, or proposing a rig. Give the user a short reading grounded in what they can see. Name what moves, how its parts behave in relation to one another, and what the viewer discovers between the opening, peak, and aftermath. Identify the visible detail that would disappear in a plausible but hollow imitation. If materially different readings remain, ask which to pursue before staging.
