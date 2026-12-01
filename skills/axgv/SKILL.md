@@ -10,6 +10,8 @@ Use the branch matching the requested outcome. If asked which AXGV workflows are
 - **Trace an image** — use the standalone [Trace skill](../trace/SKILL.md) for a coloring page or a registered line drawing.
 - **Sketch-led images** — use the standalone [Sketch-led Images skill](../sketch-led-images/SKILL.md) for fresh renders from a sketch. Its entrypoint contains the process graph and checkpoint instructions. Resume existing AXGV checkpoints there.
 
+- **Motion Series** — use [Motion Series](../motion-series/SKILL.md) for ordered keyframes, shot transitions, or emotion studies that require continuity across stills.
+
 ## Image generator selection
 
 Use Codex's built-in Image Gen by default for image generation, including reference sketches and finished renders. “ImageGen,” “Image Gen,” “imagegen,” “Imagen,” and “internal” all select that tool. An explicitly named alternative selects that specific generator for the requested step. The origin of a reference image does not select the generator. If the selected tool cannot perform the requested operation, explain the limitation and get the user's direction before switching.
