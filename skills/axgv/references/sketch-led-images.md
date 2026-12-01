@@ -16,6 +16,13 @@ Supply the actual source image. For precise geometry, use **trace** and the [con
 
 Use separate system and user fields when supported. With a single prompt field, join the two exact blocks in order with a blank line and record that transport. Retain the composition reference, system prompt version, and exact image-specific text with the attempt.
 
+### Replay a Codex reference trace
+
+1. Identify and visually inspect the exact source image. Keep the original file.
+2. Combine the fixed contour-tracing prompt and the short subject-specific prompt with one blank line. Save the exact text.
+3. For this reference-conditioned utility call, invoke built-in Image Gen directly with the source file in `referenced_image_paths`, the combined text in `prompt`, and `transparent_background: false` for the white-paper sketch. The supplied source is the composition reference. The output is a separate drawing.
+4. Keep the native output. Inspect a same-size overlay without translating or warping either image. Record which contours register, any deviations, and the input, exact prompt, and output for replay. A generator may vary across runs.
+
 ## Inspect the composition before spending an attempt
 
 Look at the actual sketch at delivery size. Compare it with the brief and the intended framing reference. A generator can follow a bad layout accurately. Check the dominant subject's size **within the frame** as well as **relative to other subjects**. For scale-sensitive shots, measure a recognizable feature as a fraction of canvas width or height and compare the same feature across sources. Use the user's target or derive it from their reference. Record an estimate as an estimate.
