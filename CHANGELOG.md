@@ -7,6 +7,9 @@ schemas change when measurement compatibility changes.
 
 ### Added
 
+- AXGV skill with a sketch-led image workflow for staging, separate appearance references,
+  scale checks, and review of fresh renders.
+
 - Square Tab Close 0.1.0: right-side panel-tab close buttons with equal padding and explicit square
   dimensions, persistent left icons, larger square touch controls, and isolated regression checks.
 
