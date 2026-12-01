@@ -12,7 +12,7 @@ Apply the [spec and review loop](spec-and-review.md) first. Use the checks below
 
 ## Extract a sketch from a reference
 
-When the brief calls for abstracting an existing image, supply that image as the composition reference. Use the [versioned sketch system prompt](composition-sketch-system-v1.md) verbatim for every extraction. It defines both the task and the common drawing style. Add a separate, short user prompt naming the subjects and the spatial relationships particular to this image. Keep the drawing style in the fixed block. Use a new version for an agreed change to that shared style.
+Supply the actual source image. For precise geometry, use **trace** and the [contour-tracing system prompt](composition-sketch-trace-v1.md). Simplify by omitting lines. Each retained line follows the corresponding source contour in place. Check registration with a same-size overlay, including distinctive landmarks and negative space. For a loose compositional thumbnail use the [thumbnail system prompt](composition-sketch-system-v1.md). Use the chosen fixed prompt verbatim and add image-specific cues in a separate block. Keep each shared prompt version stable across subjects.
 
 Use separate system and user fields when supported. With a single prompt field, join the two exact blocks in order with a blank line and record that transport. Retain the composition reference, system prompt version, and exact image-specific text with the attempt.
 
@@ -23,6 +23,8 @@ Look at the actual sketch at delivery size. Compare it with the brief and the in
 Check positions, overlaps, weight or contact points, and the extent of every feature the brief requires in frame. A correct size ratio can still leave both subjects too small. When adding clearance, check that the main subject still reads at the intended size. If an agent-prepared guide fails, fix the guide first. If a user-supplied sketch conflicts with an explicit requirement, resolve the conflict before submission.
 
 ## Generate from the visual inputs
+
+Use **transfer** for the rendering step. Name the appearance property, its source card, and the subject or region receiving it. For example, a material card can supply translucency to a figure while the sketch fixes its pose, size, and location. Verify the transferred appearance against the card and the composition against the sketch.
 
 Use a fresh-generation route that actually accepts the required visual references within the user's permissions. Map the verified attachments to their roles in the prompt. Verify the sketch, card versions, order, model, and aspect ratio in the actual request or composer before sending. If the route cannot carry the sketch in the permitted mode, surface that limitation before spending an attempt. A description of an attachment cannot deliver its geometry.
 
