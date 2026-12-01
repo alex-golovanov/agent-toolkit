@@ -14,3 +14,35 @@ Begin production branches with the [spec and review loop](references/spec-and-re
 ## Image generator selection
 
 Use Codex's built-in Image Gen by default for image generation, including reference sketches and finished renders. “ImageGen,” “Image Gen,” “imagegen,” “Imagen,” and “internal” all select that tool. An explicitly named alternative selects that specific generator for the requested step. The origin of a reference image does not select the generator. If the selected tool cannot perform the requested operation, explain the limitation and get the user's direction before switching.
+
+## Workflow map and resume point
+
+```text
+Intake --> Settle spec -- open decision --> Ask user --+
+                ^                                     |
+                +-------------------------------------+
+                |
+          settled or delegated
+                v
+          Prepare inputs <-----------------------------+
+           | sketch = composition                      |
+           | cards = identity / material / style       |
+           v                                           |
+          Inspect sketch -- composition fails ---------+
+           | passes                                    |
+           v                                           |
+          Verify attachments -- wrong inputs ----------+
+           | verified                                  |
+           v                                           |
+          Generate --> Inspect candidate               |
+                            |                          |
+                            +-- correctable miss ------+
+                            |
+                            +-- all checks pass --> Deliver
+                            |
+                            +-- unresolved / limit --> Report blocker
+```
+
+At the start of an assignment, keep one **AXGV checkpoint** in the owning project's task record. Use the map's step names. Identify the deliverable (including when the sketch itself is the requested result), active step, spec revision, selected sources and prompt, latest output or pending submission ID, last verified evidence, remaining authorization, and next action. Update it at each transition, immediately before dispatch, and as soon as submission or delivery is observed. Keep live task state in the project.
+
+After compaction or handoff, open that checkpoint first. Reconcile any pending send against the provider receipt, tool result, or retained output before considering another call. Resume the recorded step. If the state is ambiguous, record the uncertainty and keep the original attempt pending until reconciled.
