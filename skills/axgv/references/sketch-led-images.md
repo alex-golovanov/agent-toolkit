@@ -10,6 +10,12 @@ Apply the [spec and review loop](spec-and-review.md) first. Use the checks below
 - Reuse the supplied sketch or the saved camera and pose from the project's staging tool. When composition has been delegated, prepare a simple guide at the destination aspect ratio. When two sources conflict, resolve their roles from the brief. Ask one focused question only if the choice would materially change the picture and the existing direction cannot resolve it.
 - For one scene in multiple styles, hold the sketch and identity cards fixed and vary the style input. For several shots in one style, change the sketch for each shot and reuse the continuity cards. Keep each variant's brief and input list distinct.
 
+## Extract a sketch from a reference
+
+When the brief calls for abstracting an existing image, supply that image as the composition reference. Use the [versioned sketch system prompt](composition-sketch-system-v1.md) verbatim for every extraction. It defines both the task and the common drawing style. Add a separate, short user prompt naming the subjects and the spatial relationships particular to this image. Keep the drawing style in the fixed block. Use a new version for an agreed change to that shared style.
+
+Use separate system and user fields when supported. With a single prompt field, join the two exact blocks in order with a blank line and record that transport. Retain the composition reference, system prompt version, and exact image-specific text with the attempt.
+
 ## Inspect the composition before spending an attempt
 
 Look at the actual sketch at delivery size. Compare it with the brief and the intended framing reference. A generator can follow a bad layout accurately. Check the dominant subject's size **within the frame** as well as **relative to other subjects**. For scale-sensitive shots, measure a recognizable feature as a fraction of canvas width or height and compare the same feature across sources. Use the user's target or derive it from their reference. Record an estimate as an estimate.
