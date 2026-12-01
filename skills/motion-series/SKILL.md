@@ -13,13 +13,13 @@ If the agreed method cannot produce the required sketch or motion, explain the g
 
 ## Read the motion study as a whole
 
-First ask: **What makes this motion study? What is this about?** Look at the whole board and its brief before separating panels, assigning times, or proposing a rig. Give the user a short reading grounded in what they can see. Name what moves, how its parts behave in relation to one another, and what the viewer discovers between the opening, peak, and aftermath. Identify the visible detail that would disappear in a plausible but hollow imitation. If materially different readings remain, ask which to pursue before staging.
+First ask: **What makes this motion study? What is this about?** Read the brief and inspect every supplied reference before separating panels, assigning times, or proposing a rig. View the board intact and play each clip. Tell the user what each source establishes for the requested beat. A panel might fix composition and peak silhouette, a clip might show movement timing, and another view might establish scale or appearance. Narrow a multi-source brief to one clip only at the user's direction. If materially different readings remain after applying the user's stated priorities, ask which to pursue before staging.
 
-Carry that reading into the brief as observable checks. For example, a ceramic tide depends on individual rigid tiles tipping in successive rows: their staggered edges and exposed backs make the crest, and curved ranks of reflected light reveal the wake. A smooth curl with a blue grid can match the silhouette and still fail the study.
+Give the user a short reading of what moves, how the parts move relative to one another, and the visible cue that carries the action from opening through peak to aftermath. Turn that cue into an observable check. For example, if the user approves the peak silhouette and a clip shows the leading edge rising first, the order is visible evidence. A proposed hinge driving the rise is an interpretation. Whether the staged shot preserves that order remains open until the shot shows it.
 
 ## Deliver the requested beat first
 
-When the user points to a specific panel or corrects the scale of a movement, make that beat the current deliverable. Identify the visible change in the reference and the scale it reaches relative to another subject, the setting, or the frame. Carry forward the approved subject, motion source and framing constraints. Keep optional subjects, tool comparisons and other beats outside this pass unless requested.
+When the user points to a specific panel or corrects the scale of a movement, make that beat the current deliverable. Identify the visible change in the references and the scale it reaches relative to another subject, the setting, or the frame. Carry forward the approved subject, reference roles, and framing constraints. Keep optional subjects, tool comparisons and other beats outside this pass unless requested.
 
 If the user asks to **see motion**, use the approved method to show a short, continuous, playable shot through the change. Inspect the lead-in, peak and follow-through. For a request for a larger movement, check that its physical excursion grew and that the difference reads from the viewing camera. A tool setting, an old clip, a still comparison or a cut between unrelated tests cannot establish that the revised movement works. If it misses, name the visible miss and correct that same shot within the agreed method and limits.
 
@@ -55,7 +55,7 @@ Deliver the numbered stills, an ordered preview, and a segment map listing start
 ## Process and checkpoint
 
 ```text
-Whole study + brief --> Identify defining motion and visible cues
+Brief + all references --> Identify source roles and defining motion
                          |
                          v
                   Settle style, beats, sketch method, and limits
@@ -82,4 +82,4 @@ Whole study + brief --> Identify defining motion and visible cues
                                                    Deliver stills and map
 ```
 
-Record the active step, frame and segment IDs, approved sources, links to attempts, review decisions, pending jobs, and remaining allowance in the project checkpoint. Check chat before submissions. On redirection, revise the affected beats and retain prior versions. On pause or stop, halt further submissions and identify work already in flight. Resume from the saved state after reconciling pending jobs. Apply the project's provider, spending, retry, and file-format rules throughout.
+In the project checkpoint, keep each reference with its role. Distinguish what the user approved, what the sources show, what you infer, and what the requested beat still needs to demonstrate. Record the active step, frame and segment IDs, links to attempts, review decisions, pending jobs, and remaining allowance. Check chat before submissions. On redirection, revise the affected beats and retain prior versions. On pause or stop, halt further submissions and identify work already in flight. Resume from the saved state after reconciling pending jobs. Apply the project's provider, spending, retry, and file-format rules throughout.
