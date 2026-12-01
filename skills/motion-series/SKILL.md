@@ -7,6 +7,12 @@ description: Plan, stage, and review an ordered series of still keyframes for se
 
 Use Motion Series when the relationship between successive frames matters. The deliverable is an ordered set of stills and a map of how they connect. For alternate styles of a single composition, use [Sketch-led Images](../sketch-led-images/SKILL.md) directly.
 
+## Read the motion study as a whole
+
+First ask: **What makes this motion study? What is this about?** Look at the whole board and its brief before separating panels, assigning times, or proposing a rig. Give the user a short reading grounded in what they can see. Name what moves, how its parts behave in relation to one another, and what the viewer discovers between the opening, peak, and aftermath. Identify the visible detail that would disappear in a plausible but hollow imitation. If materially different readings remain, ask which to pursue before staging.
+
+Carry that reading into the brief as observable checks. For example, a ceramic tide depends on individual rigid tiles tipping in successive rows: their staggered edges and exposed backs make the crest, and curved ranks of reflected light reveal the wake. A smooth curl with a blue grid can match the silhouette and still fail the study.
+
 ## Agree on the sequence before production
 
 Gather the starting scene, destination, meaningful changes in between, and what must carry across them. Resolve appearance from the user's descriptions, supplied images, and named project cards. Establish framing, sketch method, success criteria, and operating limits at intake. Use existing decisions and delegated choices. Show the brief and resolve consequential gaps before preparing new assets.
@@ -22,11 +28,11 @@ Settle the delivery scale and exact pixel dimensions at intake. Record orientati
 - **Concept triptychs.** Separate the panels and retain the original. For a continuous shot, use the opening panel to derive the opening sketch and render a new master. Develop all subsequent poses from that setup. Later concept panels can explain an action or material. Render every production frame fresh; a concept-panel crop is a reference.
 - **Blender or another named 3D workflow.** Reuse the scene or reconstruct the relevant environment and subject staging from the supplied references. Match the first camera view against the reference before deriving more views. Preserve the base scene. In that same scene, key or save each beat's camera, lens, pose, and moving objects. Record the scene version and frame or camera for each sketch. Export a neutral composition guide at delivery framing for every distinct shot state. If recomposition exposes an unseen area whose appearance matters, resolve it before rendering that view.
 - **Other sketch sources.** Use supplied storyboard panels, pose drawings, or the user's chosen project workflow. When a sketch must be made and the method is open, default to Trace from a reference depicting that beat. A trace of the opening view supplies that view's geometry. For a new viewpoint or pose with no matching source, resolve how to stage it before spending an attempt.
-- Show the ordered sketch strip in chat. Check each silhouette, crop, and relative scale, then inspect adjacent frames for camera direction, subject position, eyelines, and intended changes. Mark deliberate cuts and reversals in the sequence map. Correct a staging miss at its source.
+- Show the ordered sketch strip in chat. Read it beside the intact study. Point to the cues that convey its defining motion at the peak and in the aftermath. If the guides have simplified those cues away, restage before rendering. Check each silhouette, crop, and relative scale, then inspect adjacent frames for camera direction, subject position, eyelines, and intended changes. Mark deliberate cuts and reversals in the sequence map. Correct a staging miss at its source.
 
 ## Render, review, and hand off
 
-Use [Sketch-led Images](../sketch-led-images/SKILL.md) for each required still. Give it the frame's sketch, the shared identity and appearance sources, its intended change, and the details already accepted. Save each fresh render separately. Show candidates as they arrive. Compare each to its sketch and the shared references, then read the sequence in order. A good individual image can still fail if a prop swaps hands, a reaction arrives too early, or a camera move reverses.
+Use [Sketch-led Images](../sketch-led-images/SKILL.md) for each required still. Give it the frame's sketch, the shared identity and appearance sources, its intended change, and the details already accepted. Save each fresh render separately. Show candidates as they arrive. Compare each to its sketch and the shared references, then read the sequence in order beside the original study. Verify the defining action again before upscaling. A good individual image can still fail if a prop swaps hands, a reaction arrives too early, or a camera move reverses.
 
 Before a retry, show the failed check, the specific correction, and the details to preserve. Keep accepted frames. After changing a frame, recheck both adjacent transitions and any segment using it. For a continuous boundary, use the same accepted image as the end of one segment and the start of the next. At a cut, record the outgoing and incoming frames separately.
 
@@ -37,7 +43,10 @@ Deliver the numbered stills, an ordered preview, and a segment map listing start
 ## Process and checkpoint
 
 ```text
-Brief + sources --> Settle style, beats, sketch method, and limits
+Whole study + brief --> Identify defining motion and visible cues
+                         |
+                         v
+                  Settle style, beats, sketch method, and limits
                          |
                          v
                  Map frames and segments
