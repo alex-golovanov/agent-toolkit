@@ -23,6 +23,8 @@ Use separate system and user fields when supported. With a single prompt field, 
 3. For this reference-conditioned utility call, invoke built-in Image Gen directly with the source file in `referenced_image_paths`, the combined text in `prompt`, and `transparent_background: false` for the white-paper sketch. The supplied source is the composition reference. The output is a separate drawing.
 4. Keep the native output. Inspect a same-size overlay without translating or warping either image. Record which contours register, any deviations, and the input, exact prompt, and output for replay. A generator may vary across runs.
 
+When the user finds a shape off, inspect the source, trace, and any render at the same coordinates. If the discrepancy is already in the trace, return to the original source for a new trace within the remaining scope. Keep the fixed prompt and revise the landmark cues for the specific discrepancy. Preserve the earlier drawing and repeat the overlay. Look for invented interior lines as well as missing contours: a renderer can interpret a line across a smooth surface as a physical seam. Record the version the user selects, including any tradeoff they accept.
+
 ## Inspect the composition before spending an attempt
 
 Look at the actual sketch at delivery size. Compare it with the brief and the intended framing reference. A generator can follow a bad layout accurately. Check the dominant subject's size **within the frame** as well as **relative to other subjects**. For scale-sensitive shots, measure a recognizable feature as a fraction of canvas width or height and compare the same feature across sources. Use the user's target or derive it from their reference. Record an estimate as an estimate.
@@ -32,6 +34,14 @@ Check positions, overlaps, weight or contact points, and the extent of every fea
 ## Generate from the visual inputs
 
 Use **transfer** for the rendering step. Name the appearance property, its source card, and the subject or region receiving it. For example, a material card can supply translucency to a figure while the sketch fixes its pose, size, and location. Verify the transferred appearance against the card and the composition against the sketch.
+
+For a fresh render from an accepted trace, start with the geometry instruction below. Append scene-specific landmarks, then the appearance direction. An adequate written appearance description can supply the style on its own. Attach separate style, material, or identity cards when the brief calls for them. For a requested reconstruction from a trace and text alone, reserve the original for comparison.
+
+```text
+Generate a fresh finished frame from the attached registration drawing. Trace the visible geometry into the render at the same canvas coordinates. Treat each outer contour as the boundary between the object and its surroundings, and each structural inner contour as the boundary between two parts. Follow each curve through its turns and endpoints. Preserve the width of rims and shafts, the angle and thickness of projecting parts, the junctions where parts meet, and the shape of the empty space between them. Transfer the requested materials and light onto those forms. Let changes of material, shading, or depth carry the drawn edges in the finished image. Keep the drawing's viewpoint, framing, and relative scale throughout.
+```
+
+For a finish-only revision, keep the selected trace, landmark instructions, and other appearance directions. Change the material description for the named surface. Describe a visible result: for polished enamel, specify its smoothness, the source of the reflection, and where that reflection wraps across the form. Review both the finish and the previously accepted shapes.
 
 Use a fresh-generation route that actually accepts the required visual references within the user's permissions. Map the verified attachments to their roles in the prompt. Verify the sketch, card versions, order, model, and aspect ratio in the actual request or composer before sending. If the route cannot carry the sketch in the permitted mode, surface that limitation before spending an attempt. A description of an attachment cannot deliver its geometry.
 

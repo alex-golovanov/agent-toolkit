@@ -35,7 +35,7 @@ Intake --> Settle spec -- open decision --> Ask user --+
            | sketch = composition                      |
            | cards = identity / material / style       |
            v                                           |
-          Inspect sketch -- composition fails ---------+
+          Inspect sketch -- redraw from source --------+
            | passes                                    |
            v                                           |
           Verify attachments -- wrong inputs ----------+
@@ -43,7 +43,8 @@ Intake --> Settle spec -- open decision --> Ask user --+
            v                                           |
           Generate --> Inspect candidate               |
                             |                          |
-                            +-- correctable miss ------+
+                            +-- trace misses form -----+
+                            +-- revise appearance -----+
                             |
                             +-- all checks pass --> Deliver
                             |
