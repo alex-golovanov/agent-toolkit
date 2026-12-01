@@ -7,6 +7,10 @@ description: Render a scene from a composition sketch or trace, transfer appeara
 
 Use this workflow for a finished image or a series of style variants that share a composition. For a line drawing alone, the companion Trace skill provides the standalone tracing workflow. The trace prompts needed for this workflow are included here.
 
+**NEVER USE A PROCEDURAL APPROXIMATION WITHOUT THE USER’S EXPLICIT APPROVAL FOR THAT METHOD.**
+
+If the agreed method cannot produce the required sketch or motion, explain the gap before making a substitute. Describe what the proposed approximation would invent and wait for the user’s decision. A request to try again, or approval to use a tool such as Blender, does not authorize inventing substitute geometry or motion.
+
 1. Follow the [spec and review loop](references/spec-and-review.md) to settle the sketch method, appearance sources, and success criteria during intake. Reuse an existing sketch when requested. To create a sketch, follow the method specified by the user or their chosen workflow. Use Trace from the composition reference by default when the method is open. Resolve named project styles and characters during intake.
 2. Follow the [image workflow](references/sketch-led-images.md) to prepare or reuse a sketch, verify the inputs, render, and review. The sketch controls geometry. Reference images, written direction, or both supply the appearance.
 3. Use a fresh render for each revision. Honor the user's provider choice, project rules, and remaining attempt and spending limits. In Codex, default to built-in Image Gen for fresh generation from references.
