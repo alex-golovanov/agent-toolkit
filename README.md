@@ -17,6 +17,10 @@ Tab Close Right and uses BB's existing build tools without adding package depend
 | [BB Auto Compact](plugins/bb-plugin-auto-compact/README.md) | Global or selected idle compaction for Codex threads | BB, existing Codex setup; no package dependencies |
 | [Preview Library](skills/preview-library/README.md)         | Durable local HTML previews across harnesses         | Python 3.11+, existing Caddy 2, macOS launchd     |
 
+## Image skills
+
+[Trace](skills/trace/SKILL.md) turns a source image into a registered line drawing. [Sketch-led Images](skills/sketch-led-images/SKILL.md) uses a sketch to hold composition across fresh renders while images or written direction supply the style. Each skill includes its own prompts.
+
 ## Preview Library
 
 The [preview-library skill](skills/preview-library/SKILL.md) publishes immutable HTML snapshots
