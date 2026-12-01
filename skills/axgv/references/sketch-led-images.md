@@ -4,9 +4,9 @@ The sketch is the composition. At handoff, the rendered image should keep the in
 
 Apply the [spec and review loop](spec-and-review.md) first. Use the checks below to turn the brief into observable acceptance criteria and to review the actual inputs and results.
 
-## Establish the sources
+## Settle composition and appearance at intake
 
-- Start from the user's latest brief and existing assets. Identify the sketch for this shot, the card for each required character or object, and the style, material, or lighting references that apply. Record what each controls. Keep a scale-only diagram neutral when appearance comes from another source.
+- Read the user's brief and inspect the supplied images. Record the intended composition and the chosen look for each variant before preparing a sketch. Appearance can come entirely from a reference image, entirely from the user's description, or from both. For mixed direction, record how they combine, such as using an image for a character's likeness and the user's words for a glossy coat. Keep a scale-only diagram neutral when appearance comes from another source.
 - Reuse the supplied sketch or the saved camera and pose from the project's staging tool. When composition has been delegated, prepare a simple guide at the destination aspect ratio. When two sources conflict, resolve their roles from the brief. Ask one focused question only if the choice would materially change the picture and the existing direction cannot resolve it.
 - For one scene in multiple styles, hold the sketch and identity cards fixed and vary the style input. For several shots in one style, change the sketch for each shot and reuse the continuity cards. Keep each variant's brief and input list distinct.
 
@@ -33,7 +33,7 @@ Check positions, overlaps, weight or contact points, and the extent of every fea
 
 ## Generate from the visual inputs
 
-Use **transfer** for the rendering step. Name the appearance property, its source card, and the subject or region receiving it. For example, a material card can supply translucency to a figure while the sketch fixes its pose, size, and location. Verify the transferred appearance against the card and the composition against the sketch.
+Use **transfer** for the rendering step. Name the appearance property, its agreed image or written description, and the subject or region receiving it. For example, a material card can supply translucency to a figure while the sketch fixes its pose, size, and location. Verify the transferred appearance against that source and the composition against the sketch.
 
 For a fresh render from an accepted trace, start with the geometry instruction below. Append scene-specific landmarks, then the appearance direction. An adequate written appearance description can supply the style on its own. Attach separate style, material, or identity cards when the brief calls for them. For a requested reconstruction from a trace and text alone, reserve the original for comparison.
 
@@ -50,7 +50,7 @@ Follow the project's prompt and media rules. Save the exact submitted prompt as 
 ## Inspect, correct, and hand off
 
 1. Compare the downloaded result with the sketch side by side at the same framing and display size. Repeat the scale and placement measurements that mattered before submission. Trace critical contours to their ends at native resolution. If an edge or contact cannot be seen clearly, record the uncertainty.
-2. Compare each subject with its own card, then compare the finish with its material or style reference. Identify visible evidence for each must-pass requirement. Consider user preferences separately. Record what already works so the next attempt protects it.
+2. Compare each subject and finish with the images or written criteria assigned to them in the settled brief. Identify visible evidence for each must-pass requirement. Consider user preferences separately. Record what already works so the next attempt protects it.
 3. For a clear failure, identify its cause before another submission. If the output follows a flawed guide, correct the working guide within scope. If it departs from a sound guide, retain that guide and correct the binding or instruction that failed. If the evidence is inconclusive, make that explicit. Keep the best candidate and make a fresh attempt only when there is a specific change likely to help and the remaining authorization covers it.
 4. Tie each decision to its attempt in the existing project record or History. Keep the prompt version, ordered references and roles, model and settings, output version, failed check, correction, and details to preserve. Follow the user's retention instructions. On the next result, check the original failure and look for regressions in the details that passed.
 5. Present a near-final image once the visible must-pass requirements hold. If progress stalls on the same defect, essential evidence is missing, or authorization runs out, report the specific blocker and the best available version's status. Do not present an unresolved attempt as finished.
