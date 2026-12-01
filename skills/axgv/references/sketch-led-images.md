@@ -2,6 +2,8 @@
 
 The sketch is the composition. At handoff, the rendered image should keep the intended staging and identity, with only the stylistic decisions left open by the brief.
 
+Apply the [spec and review loop](spec-and-review.md) first. Use the checks below to turn the brief into observable acceptance criteria and to review the actual inputs and results.
+
 ## Establish the sources
 
 - Start from the user's latest brief and existing assets. Identify the sketch for this shot, the card for each required character or object, and the style, material, or lighting references that apply. Record what each controls. Keep a scale-only diagram neutral when appearance comes from another source.
