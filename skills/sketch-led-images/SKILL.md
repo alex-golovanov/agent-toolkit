@@ -11,6 +11,15 @@ Use this workflow for a finished image or a series of style variants that share 
 2. Follow the [image workflow](references/sketch-led-images.md) to prepare or reuse a sketch, verify the inputs, render, and review. The sketch controls geometry. Reference images, written direction, or both supply the appearance.
 3. Use a fresh render for each revision. Honor the user's provider choice, project rules, and remaining attempt and spending limits. In Codex, default to built-in Image Gen for fresh generation from references.
 
+## Show the work in chat
+
+Post short updates as decisions happen, early enough for the user to redirect the next attempt. Continue within the settled brief and existing authorization while the user is away.
+
+- At intake, show the selected composition and appearance sources with their roles and the visible requirements that will decide the review.
+- When the sketch is ready, show the actual drawing and, for a trace, link the overlay. Point out any meaningful drift. Before dispatch, identify the sketch version, ordered cards, written direction, and what this attempt changes.
+- Show each returned candidate as a preview or a direct image link while reviewing it. Before another submission, say what passed, what missed, and which input or instruction will change. During a long wait, report the last known submission state and which step is pending.
+- Check for user steering before each submission. On a stop or pause, halt further submissions and record any in-flight job. On redirection, apply the new instruction before continuing. Report cancellation only when confirmed. Keep the latest attempt and decision in the checkpoint so this survives handoff.
+
 ## Process graph
 
 ```text
