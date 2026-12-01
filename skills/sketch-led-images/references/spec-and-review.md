@@ -7,6 +7,7 @@ Read the assignment, current decisions, and actual references. Save a short, ver
 | Record | What the reviewer needs |
 | --- | --- |
 | Outcome | Deliverable, variants, destination framing, and which details may change between variants. |
+| Sketch method | Record the supplied sketch or the chosen method for deriving it, along with its source. Use Trace as the fallback when a sketch is needed and the method is unspecified. |
 | Source of truth | For each composition, identity, and appearance requirement, cite the image version, the user's wording, or both. Record which details each source controls. Settle the style of each requested render during intake. |
 | Must-pass criteria | One observable check per independent requirement. Record its reference, comparison method, and what would fail. |
 | Preferences and uncertainty | Qualities left to judgment, delegated choices, and unresolved decisions that would change acceptance. |
