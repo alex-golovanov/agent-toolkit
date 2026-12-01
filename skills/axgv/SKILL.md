@@ -7,7 +7,7 @@ description: Route AXGV workflow requests, including fresh image generation from
 
 Use the branch matching the requested outcome. If asked which AXGV workflows are available, list the branches below. If the user names AXGV alone and the current assignment identifies a branch, continue with that branch. Otherwise ask what they want to make.
 
-Begin production branches with the [spec and review loop](references/spec-and-review.md). Intake may inspect existing materials. Preparing new production inputs, generating candidates, and commissioning reviews require a settled spec. On resume, recover the agreed revision and remaining permissions before continuing.
+Begin production branches with the [spec and review loop](references/spec-and-review.md). For a sketch-led render, gather the user's appearance references, written descriptions, or both at intake. Settle the intended style for each requested variant as part of the brief before preparing the sketch. Preparing new production inputs, generating candidates, and commissioning reviews require a settled spec. On resume, recover the agreed revision and remaining permissions before continuing.
 
 - **Trace an image** — use the standalone `trace` skill for a finished black-on-white coloring page or a registered composition drawing. The sketch-led branch also includes the trace recipe for an intermediate drawing.
 - **Sketch-led images** — [Follow the image workflow](references/sketch-led-images.md) when a sketch sets the composition of a fresh render. Use it to restyle one scene or to render a sequence of compositions with shared characters and art direction. A saved scene, posed render, blockout, or panel layout can supply the sketch.
@@ -25,7 +25,10 @@ An image edit targets the final image or frame itself, for example to repair a p
 ## Workflow map and resume point
 
 ```text
-Intake --> Settle spec -- open decision --> Ask user --+
+Gather brief and appearance sources
+                |
+                v
+          Settle spec and style -- open --> Ask user --+
                 ^                                     |
                 +-------------------------------------+
                 |
@@ -33,7 +36,7 @@ Intake --> Settle spec -- open decision --> Ask user --+
                 v
           Prepare inputs <-----------------------------+
            | sketch = composition                      |
-           | cards = identity / material / style       |
+           | apply agreed images or written direction  |
            v                                           |
           Inspect sketch -- redraw from source --------+
            | passes                                    |
