@@ -54,6 +54,10 @@ Finish the reviewed sequence by upscaling all selected frames to the settled dim
 
 Deliver the numbered stills, an ordered preview, and a segment map listing start, intermediate, and end frame IDs with the intended movement or cut. Prepare and review every required visual state before animation. Video generation is a subsequent assignment with its own supported controls and authorization.
 
+If the defining motion remains unproven, propose the single hardest representative beat for the animation assignment. Choose the cheapest resolution at which its critical cue is still visible, such as 480p if the viewer can follow the contact between moving parts. A paid proof needs its own approved scope covering the service and model, inputs, beat, resolution, submission count, retry policy, and cost ceiling.
+
+Before spending on full-resolution animation or multiple shots, play the proof uninterrupted at its intended speed and compare it with the actual motion references. A cutaway that hides a break in contact leaves that movement unproven. If the motion fails or remains unclear, preserve the approved stills and return to staging or revisit the method with the user. A failed take or review comment grants no retry. Submit another take only within an explicitly approved retry allowance.
+
 ## Process and checkpoint
 
 ```text
@@ -81,7 +85,15 @@ Brief + all references --> Identify source roles and defining motion
                                             +-- passes --> Upscale and verify
                                                            |
                                                            v
-                                                   Deliver stills and map
+                                                 [C] Deliver stills and map
+
+[C] If animation is planned and the defining motion is unproven
+     --> Propose the hardest beat at the cheapest readable resolution
+         +-- Proof authorized --> Compare uncut playback to motion references
+                                  +-- Fails or unclear --> [A] or revisit method
+                                  +-- Passes --> Plan full animation within its scope
 ```
 
 In the project checkpoint, keep each reference with its role. Distinguish what the user approved, what the sources show, what you infer, and what the requested beat still needs to demonstrate. Record the active step, frame and segment IDs, links to attempts, review decisions, pending jobs, and remaining allowance. Check chat before submissions. On redirection, revise the affected beats and retain prior versions. On pause or stop, halt further submissions and identify work already in flight. Resume from the saved state after reconciling pending jobs. Apply the project's provider, spending, retry, and file-format rules throughout.
+
+For an animation proof, link the chosen beat and reference cue to the proof resolution, its approved scope, and the playback verdict. Keep that verdict separate from the approval of the stills.
