@@ -17,6 +17,14 @@ First ask: **What makes this motion study? What is this about?** Look at the who
 
 Carry that reading into the brief as observable checks. For example, a ceramic tide depends on individual rigid tiles tipping in successive rows: their staggered edges and exposed backs make the crest, and curved ranks of reflected light reveal the wake. A smooth curl with a blue grid can match the silhouette and still fail the study.
 
+## Deliver the requested beat first
+
+When the user points to a specific panel or corrects the scale of a movement, make that beat the current deliverable. Identify the visible change in the reference and the scale it reaches relative to another subject, the setting, or the frame. Carry forward the approved subject, motion source and framing constraints. Keep optional subjects, tool comparisons and other beats outside this pass unless requested.
+
+If the user asks to **see motion**, use the approved method to show a short, continuous, playable shot through the change. Inspect the lead-in, peak and follow-through. For a request for a larger movement, check that its physical excursion grew and that the difference reads from the viewing camera. A tool setting, an old clip, a still comparison or a cut between unrelated tests cannot establish that the revised movement works. If it misses, name the visible miss and correct that same shot within the agreed method and limits.
+
+Lead the handoff with the playable result. Record separately what the user liked, what they accepted, and what still needs to be shown. Interest in a tool or a side study does not settle the original motion brief.
+
 ## Agree on the sequence before production
 
 Gather the starting scene, destination, meaningful changes in between, and what must carry across them. Resolve appearance from the user's descriptions, supplied images, and named project cards. Establish framing, sketch method, success criteria, and operating limits at intake. Use existing decisions and delegated choices. Show the brief and resolve consequential gaps before preparing new assets.
@@ -58,6 +66,9 @@ Whole study + brief --> Identify defining motion and visible cues
                          v
 [A] Stage each beat --> Show and review sketch strip
                          +-- staging or progression off --> [A]
+                         +-- motion preview requested --> Play the requested beat
+                         |                                 +-- scale or action misses --> [A]
+                         |                                 +-- passes --> Deliver preview
                          |
                          v
 [B] Render stills --> Show candidates --> Review sequence in order
