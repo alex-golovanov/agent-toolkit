@@ -11,6 +11,8 @@ Use this workflow for a finished image or a series of style variants that share 
 2. Follow the [image workflow](references/sketch-led-images.md) to prepare or reuse a sketch, verify the inputs, render, and review. The sketch controls geometry. Reference images, written direction, or both supply the appearance.
 3. Use a fresh render for each revision. Honor the user's provider choice, project rules, and remaining attempt and spending limits. In Codex, default to built-in Image Gen for fresh generation from references.
 
+Agree on final pixel dimensions and orientation at intake for a 2K or 4K deliverable. At handoff, upscale the selected render to that size if needed, keep the native file, and verify the exported dimensions and fine detail.
+
 ## Show the work in chat
 
 Post short updates as decisions happen, early enough for the user to redirect the next attempt. Continue within the settled brief and existing authorization while the user is away.
@@ -29,7 +31,7 @@ Post short updates as decisions happen, early enough for the user to redirect th
      |   Resolve named cards and apply any written modifiers.
      v
 [2] Settle the brief BEFORE production
-     |   Define framing, style per variant, must-pass checks,
+     |   Define framing, exact delivery size, style, must-pass checks,
      |   preferences, review method, and attempt limits.
      +--> CHAT: show sources, roles, and acceptance criteria
      +-- Consequential choice open --> Ask --> Return to [2]
@@ -59,7 +61,7 @@ Post short updates as decisions happen, early enough for the user to redirect th
      |   Mark each must-pass check as pass, fail, or uncertain.
      +--> CHAT: show image, verdict, and proposed next action
      |
-     +-- All required checks pass --> Deliver this version
+     +-- All required checks pass --> Finish at delivery size --> Deliver
      +-- Error already in sketch --> Return to [3]
      +-- Sound sketch, render misses form, identity, or finish
      |   --> Keep sketch; revise prompt or references --> [5]
