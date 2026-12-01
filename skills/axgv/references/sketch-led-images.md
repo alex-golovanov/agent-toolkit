@@ -1,0 +1,31 @@
+# Sketch-led images
+
+The sketch is the composition. At handoff, the rendered image should keep the intended staging and identity, with only the stylistic decisions left open by the brief.
+
+## Establish the sources
+
+- Start from the user's latest brief and existing assets. Identify the sketch for this shot, the card for each required character or object, and the style, material, or lighting references that apply. Record what each controls. Keep a scale-only diagram neutral when appearance comes from another source.
+- Reuse the supplied sketch or the saved camera and pose from the project's staging tool. When composition has been delegated, prepare a simple guide at the destination aspect ratio. When two sources conflict, resolve their roles from the brief. Ask one focused question only if the choice would materially change the picture and the existing direction cannot resolve it.
+- For one scene in multiple styles, hold the sketch and identity cards fixed and vary the style input. For several shots in one style, change the sketch for each shot and reuse the continuity cards. Keep each variant's brief and input list distinct.
+
+## Inspect the composition before spending an attempt
+
+Look at the actual sketch at delivery size. Compare it with the brief and the intended framing reference. A generator can follow a bad layout accurately. Check the dominant subject's size **within the frame** as well as **relative to other subjects**. For scale-sensitive shots, measure a recognizable feature as a fraction of canvas width or height and compare the same feature across sources. Use the user's target or derive it from their reference. Record an estimate as an estimate.
+
+Check positions, overlaps, weight or contact points, and the extent of every feature the brief requires in frame. A correct size ratio can still leave both subjects too small. When adding clearance, check that the main subject still reads at the intended size. If an agent-prepared guide fails, fix the guide first. If a user-supplied sketch conflicts with an explicit requirement, resolve the conflict before submission.
+
+## Generate from the visual inputs
+
+Use a fresh-generation route that actually accepts the required visual references within the user's permissions. Map the verified attachments to their roles in the prompt. Verify the sketch, card versions, order, model, and aspect ratio in the actual request or composer before sending. If the route cannot carry the sketch in the permitted mode, surface that limitation before spending an attempt. A description of an attachment cannot deliver its geometry.
+
+Follow the project's prompt and media rules. Save the exact submitted prompt as versioned Markdown and show it in a fenced text block before submission where required. Preserve sources and native results. For Muse, request WebP when supported. A reference supplies guidance to a fresh render. Image editing requires its own authorization, and built-in Image Gen must never be used for edits in this workflow.
+
+## Inspect, correct, and hand off
+
+1. Compare the downloaded result with the sketch side by side at the same framing and display size. Repeat the scale and placement measurements that mattered before submission. Trace critical contours to their ends at native resolution. If an edge or contact cannot be seen clearly, record the uncertainty.
+2. Compare each subject with its own card, then compare the finish with its material or style reference. Identify visible evidence for each must-pass requirement. Consider user preferences separately. Record what already works so the next attempt protects it.
+3. For a clear failure, identify its cause before another submission. If the output follows a flawed guide, correct the working guide within scope. If it departs from a sound guide, retain that guide and correct the binding or instruction that failed. If the evidence is inconclusive, make that explicit. Keep the best candidate and make a fresh attempt only when there is a specific change likely to help and the remaining authorization covers it.
+4. Tie each decision to its attempt in the existing project record or History. Keep the prompt version, ordered references and roles, model and settings, output version, failed check, correction, and details to preserve. Follow the user's retention instructions. On the next result, check the original failure and look for regressions in the details that passed.
+5. Present a near-final image once the visible must-pass requirements hold. If progress stalls on the same defect, essential evidence is missing, or authorization runs out, report the specific blocker and the best available version's status. Do not present an unresolved attempt as finished.
+
+For billable generation or review, obtain approval for the exact service, model, inputs, purpose, number of submissions, retry policy, and maximum cost. Use the remaining approved scope across the loop. A delivery retry and a new generation are different actions. An ambiguous submission needs reconciliation before another send.
