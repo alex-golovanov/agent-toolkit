@@ -23,33 +23,55 @@ Post short updates as decisions happen, early enough for the user to redirect th
 ## Process graph
 
 ```text
-Collect brief, reference images, and written direction
-   |
-   v
-Settle composition, style, and acceptance criteria
-   +-- material choice open --> Clarify --> Revisit brief
-   |
-   v
-[A] Prepare sketch: use supplied sketch or trace source
-   |
-   v
-Inspect sketch against brief and source
-   +-- shape, scale, or crop off --> Return to [A]
-   |
-   v
-[B] Verify sketch, appearance inputs, and prompt
-   +-- wrong file or role --> Correct inputs --> Repeat [B]
-   |
-   v
-Generate fresh image --> Review against agreed criteria
-                           |
-                           +-- passes --> Deliver
-                           +-- flawed sketch --> [A]
-                           +-- sound sketch, render misses
-                           |   form or finish --> Revise prompt
-                           |   or references --> [B]
-                           +-- uncertain or out of attempts
-                               --> Report evidence and best version
+[1] Intake
+     +-- Composition: supplied sketch, staging, or source to trace
+     +-- Appearance: supplied images, named project cards, or text
+     |   Resolve named cards and apply any written modifiers.
+     v
+[2] Settle the brief BEFORE production
+     |   Define framing, style per variant, must-pass checks,
+     |   preferences, review method, and attempt limits.
+     +--> CHAT: show sources, roles, and acceptance criteria
+     +-- Consequential choice open --> Ask --> Return to [2]
+     v   Brief settled by the user or under delegated authority
+[3] Prepare the composition
+     +-- Existing sketch or staging --> Use its framing --------+
+     +-- Source image --> Trace into a separate line drawing ---+
+                                                               |
+     +---------------------------------------------------------+
+     v
+[4] Inspect the sketch against the brief and source
+     +--> CHAT: show sketch and, for a trace, same-size overlay
+     +-- Shape, scale, crop, or landmarks off --> Return to [3]
+     v   Sketch passes
+[5] Verify the actual generation inputs
+     |   Sketch controls geometry. Cards and text control
+     |   identity, style, or material in their assigned regions.
+     +--> CHAT: show sketch version, ordered inputs, and prompt
+     +-- Wrong file, role, or wording --> Correct --> Repeat [5]
+     v
+[6] Generate one fresh image within the remaining allowance
+     +-- Pending --> Show status; reconcile receipt before retry
+     v   Result received
+[7] Review the candidate against the settled brief
+     |   Compare geometry to sketch and appearance to its sources.
+     |   Mark each must-pass check as pass, fail, or uncertain.
+     +--> CHAT: show image, verdict, and proposed next action
+     |
+     +-- All required checks pass --> Deliver this version
+     +-- Error already in sketch --> Return to [3]
+     +-- Sound sketch, render misses form, identity, or finish
+     |   --> Keep sketch; revise prompt or references --> [5]
+     +-- Evidence unclear --> Inspect or clarify --> [2] or [7]
+     +-- Attempts exhausted or no justified fix
+         --> Show best version and the unresolved requirement
+
+Across [1]-[7]
+     +-- Each transition --> Save step, inputs, attempts, verdict
+     |   and remaining allowance --> Resume here after handoff
+     +-- User redirects --> Update brief --> Resume affected step
+     +-- User pauses or stops --> Halt new submissions;
+         identify any job already in flight
 ```
 
 At the start of an assignment, keep one workflow checkpoint in the owning project's task record. Use the map's step names. Identify the deliverable (including when the sketch itself is the requested result), active step, spec revision, selected sources and prompt, latest output or pending submission ID, last verified evidence, remaining authorization, and next action. Update it at each transition, immediately before dispatch, and as soon as submission or delivery is observed. Keep live task state in the project.
