@@ -7,12 +7,11 @@ const promptDocument = await Bun.file(
 ).text();
 const prompt = promptDocument.split("```text\n")[1].split("\n```")[0];
 
-const setSending = mock();
-const replaceDraft = mock();
-const submitDraft = mock();
+let hookValues = [];
+let hookIndex = 0;
 const element = (type, props) => ({ type, props });
 let composer;
-let sdk;
+let emojiCommand;
 let customization;
 
 const previousRuntime = globalThis.__bbPluginRuntime;
@@ -23,11 +22,20 @@ try {
       definePluginApp: (setup) => setup,
       experimental_Icon() {},
       useComposer: () => composer,
-      useSdk: () => sdk,
     },
     react: {
+      useId: () => "search-emoji",
       useRef: (current) => ({ current }),
-      useState: (value) => [value, setSending],
+      useState(initial) {
+        const index = hookIndex++;
+        hookValues[index] ??= initial;
+        return [
+          hookValues[index],
+          (value) => {
+            hookValues[index] = value;
+          },
+        ];
+      },
     },
     jsxRuntime: { jsx: element, jsxs: element },
     sonner: { toast: { success, error } },
@@ -37,6 +45,9 @@ try {
     composer: {
       customize(value) {
         customization = value;
+      },
+      experimental_registerCommand(value) {
+        emojiCommand = value;
       },
     },
     slots: {
@@ -56,16 +67,23 @@ function actionFor(threadId, send, archivedAt = null) {
   });
 }
 
-function facePunchFor(scope, send) {
-  composer = { scope, replace: replaceDraft, submit: submitDraft };
-  sdk = { threads: { send } };
-  return customization.actions[0].component();
+function draftComposer() {
+  return {
+    experimental_openPopup: mock(() => true),
+    experimental_closePopup: mock(),
+    insert: mock(),
+    submit: mock(),
+  };
+}
+
+function renderPicker(target) {
+  composer = target;
+  hookIndex = 0;
+  return customization.experimental_popups[0].component().props.children;
 }
 
 beforeEach(() => {
-  setSending.mockClear();
-  replaceDraft.mockClear();
-  submitDraft.mockClear();
+  hookValues = [];
   success.mockClear();
   error.mockClear();
 });
@@ -132,105 +150,99 @@ describe("Restart Preview", () => {
   });
 });
 
-describe("Face Punch", () => {
-  test("registers a thread-only composer action with the boxing glove", () => {
-    expect(customization.scopes).toEqual(["thread"]);
-    expect(customization.actions).toHaveLength(1);
-    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, mock());
-    expect(button.type).toBe("button");
-    expect(button.props.type).toBe("button");
-    expect(button.props.title).toBe("Tell the agent to do better");
-    expect(button.props.children).toContain("Face Punch");
-    const glove = button.props.children[0];
-    const { name, className } = glove.props.children.props;
-    expect(glove.props["aria-hidden"]).toBe("true");
-    expect(name).toBe("restart-preview/boxing-glove");
-    expect(className).toContain("size-4");
-    expect(className).not.toContain("text-primary");
-    expect(facePunchFor({ kind: "new-thread", projectId: "proj" }, mock())).toBeNull();
+describe("Insert emoji", () => {
+  test("opens the scope's picker from the toolbar, plus menu, and command palette", () => {
+    composer = draftComposer();
+    const [action] = customization.actions;
+    const [menu] = customization.plusMenu;
+    const [popup] = customization.experimental_popups;
+    const toolbarButton = action.component();
+
+    expect(toolbarButton.type).toBe("button");
+    expect(toolbarButton.props.type).toBe("button");
+    expect(toolbarButton.props["aria-label"]).toBe("Insert emoji");
+    expect(toolbarButton.props.children.props.name).toBe("restart-preview/smile");
+    expect(menu.label).toBe("Insert emoji");
+    expect(emojiCommand.title).toBe("Insert emoji");
+
+    toolbarButton.props.onClick();
+    menu.run({ composer });
+    emojiCommand.run({ composer });
+
+    expect(composer.experimental_openPopup.mock.calls).toEqual([
+      [popup.id],
+      [popup.id],
+      [popup.id],
+    ]);
+    expect(composer.insert).not.toHaveBeenCalled();
+    expect(composer.submit).not.toHaveBeenCalled();
   });
 
-  test("grows and pulses through the accent while honoring reduced motion", async () => {
-    const send = mock(async () => ({ delivery: "sent" }));
-    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
-    const animate = mock();
-    button.props.children[0].props.ref.current = { animate };
-    const previousMatchMedia = globalThis.matchMedia;
-    try {
-      globalThis.matchMedia = mock(() => ({ matches: false }));
-      await button.props.onClick();
-      expect(animate).toHaveBeenCalledTimes(1);
-      const [frames, timing] = animate.mock.calls[0];
-      expect(frames.map(({ color }) => color)).toEqual([
-        "var(--foreground)",
-        "var(--primary)",
-        "var(--primary)",
-        "var(--foreground)",
-      ]);
-      expect(frames.map(({ transform }) => transform)).toEqual([
-        "scale(1)",
-        "scale(1.375)",
-        "scale(1.375)",
-        "scale(1)",
-      ]);
-      expect(timing.duration).toBe(420);
+  test("searches by name or keywords and inserts into the picker’s own draft", () => {
+    const first = draftComposer();
+    const second = draftComposer();
+    const [, search] = renderPicker(first);
+    search.props.onChange({ currentTarget: { value: "  RoCkEt launch  " } });
+    const [, , results] = renderPicker(first);
+    expect(results.props.children.map((button) => button.props["aria-label"])).toEqual(["Rocket"]);
 
-      globalThis.matchMedia = mock(() => ({ matches: true }));
-      await button.props.onClick();
-      expect(animate).toHaveBeenCalledTimes(1);
-      expect(send).toHaveBeenCalledTimes(2);
-    } finally {
-      globalThis.matchMedia = previousMatchMedia;
-    }
+    renderPicker(second);
+    results.props.children[0].props.onClick();
+    expect(first.insert.mock.calls).toEqual([["🚀"]]);
+    expect(first.experimental_closePopup).toHaveBeenCalledTimes(1);
+    expect(first.submit).not.toHaveBeenCalled();
+    expect(second.insert).not.toHaveBeenCalled();
   });
 
-  test("steers the clicked thread with only Face Punch and leaves its draft alone", async () => {
-    const send = mock(async () => ({ delivery: "sent" }));
-    const first = facePunchFor({ kind: "thread", threadId: "first-thread" }, send);
-    const second = facePunchFor({ kind: "thread", threadId: "second-thread" }, send);
-    await second.props.onClick();
-    await first.props.onClick();
+  test("inserts the matched emoji on Enter without submitting the draft", () => {
+    const target = draftComposer();
+    const [, search] = renderPicker(target);
+    search.props.onChange({ currentTarget: { value: "thumb up" } });
+    const [, filteredSearch] = renderPicker(target);
+    const stopPropagation = mock();
+    const preventDefault = mock();
+    const event = {
+      key: "Enter",
+      nativeEvent: { isComposing: true },
+      stopPropagation,
+      preventDefault,
+    };
+    filteredSearch.props.onKeyDown(event);
+    expect(target.insert).not.toHaveBeenCalled();
 
-    expect(send.mock.calls).toEqual(
-      ["second-thread", "first-thread"].map((threadId) => [
-        {
-          threadId,
-          mode: "steer-if-active",
-          input: [{ type: "text", text: "Face Punch", mentions: [] }],
-        },
-      ]),
-    );
-    expect(replaceDraft).not.toHaveBeenCalled();
-    expect(submitDraft).not.toHaveBeenCalled();
-    expect(setSending.mock.calls).toEqual([[true], [false], [true], [false]]);
-    expect(success).toHaveBeenCalledWith("Face Punch sent.");
+    filteredSearch.props.onKeyDown({ ...event, nativeEvent: { isComposing: false } });
+    expect(target.insert.mock.calls).toEqual([["👍"]]);
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    expect(target.submit).not.toHaveBeenCalled();
   });
 
-  test("ignores a repeated click in flight and reports a queued send", async () => {
-    const { promise, resolve } = Promise.withResolvers();
-    const send = mock(() => promise);
-    const scope = { kind: "thread", threadId: "busy-thread" };
-    const firstClick = facePunchFor(scope, send).props.onClick();
-    await facePunchFor(scope, send).props.onClick();
-    expect(send).toHaveBeenCalledTimes(1);
+  test("supports moving focus from search into the emoji grid and across a row", () => {
+    const [, search, results] = renderPicker(draftComposer());
+    const [first, second] = results.props.children;
+    const focusFirst = mock();
+    const focusSecond = mock();
+    const preventDefault = mock();
+    first.props.ref({ focus: focusFirst });
+    second.props.ref({ focus: focusSecond });
 
-    resolve({ delivery: "queued" });
-    await firstClick;
-    expect(success).toHaveBeenCalledWith("Face Punch queued.");
+    expect(first.props.tabIndex).toBe(0);
+    expect(second.props.tabIndex).toBe(-1);
+    search.props.onKeyDown({ key: "ArrowDown", nativeEvent: {}, preventDefault });
+    first.props.onKeyDown({ key: "ArrowRight", preventDefault });
+    expect(focusFirst).toHaveBeenCalledTimes(1);
+    expect(focusSecond).toHaveBeenCalledTimes(1);
   });
 
-  test("reports a failed send and accepts another click", async () => {
-    const send = mock(async () => ({ delivery: "sent" }));
-    send.mockRejectedValueOnce(new Error("Connection lost"));
-    const button = facePunchFor({ kind: "thread", threadId: "open-thread" }, send);
-
-    await button.props.onClick();
-    expect(error).toHaveBeenCalledWith("Couldn’t send Face Punch.", {
-      description: "Connection lost",
-    });
-    expect(success).not.toHaveBeenCalled();
-
-    await button.props.onClick();
-    expect(success).toHaveBeenCalledWith("Face Punch sent.");
+  test("shows an empty result without inserting or closing", () => {
+    const target = draftComposer();
+    const [, search] = renderPicker(target);
+    search.props.onChange({ currentTarget: { value: "xyz987" } });
+    const [, filteredSearch, empty] = renderPicker(target);
+    expect(empty.props.role).toBe("status");
+    expect(empty.props.children).toBe("No matching emoji");
+    filteredSearch.props.onKeyDown({ key: "Enter", nativeEvent: {} });
+    expect(target.insert).not.toHaveBeenCalled();
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
   });
 });

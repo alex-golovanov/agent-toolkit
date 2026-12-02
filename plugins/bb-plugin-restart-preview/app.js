@@ -1,7 +1,7 @@
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { toast } from "sonner";
 
-import { FacePunchButton } from "./face-punch.jsx";
+import { emojiCustomization, openEmojiPicker } from "./emoji-picker.jsx";
 import promptDocument from "./restart-preview-prompt.md" with { type: "text" };
 
 const prompt = promptDocument.match(/^```text\n([\s\S]*?)\n```$/m)?.[1];
@@ -13,10 +13,11 @@ const icon = "RotateCcw";
 export default definePluginApp((app) => {
   const sending = new Set();
 
-  app.composer.customize({
-    id: "face-punch",
-    scopes: ["thread"],
-    actions: [{ id: "face-punch", component: FacePunchButton }],
+  app.composer.customize(emojiCustomization);
+  app.composer.experimental_registerCommand({
+    id: "insert-emoji",
+    title: "Insert emoji",
+    run: openEmojiPicker,
   });
 
   app.slots.experimental_threadAction({

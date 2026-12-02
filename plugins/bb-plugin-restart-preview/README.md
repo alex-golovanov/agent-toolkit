@@ -1,4 +1,4 @@
-# Restart Preview and Face Punch
+# Restart Preview and Emoji
 
 Click **Restart Preview** in the open BB thread’s header. In a narrow pane or on a phone, BB moves
 the action into the thread menu. The button sends a follow-up to that thread’s agent and queues it
@@ -8,16 +8,11 @@ The agent uses the thread’s history to find the project preview, restore it if
 verified link. Each click is a request to the agent. BB’s normal preview and terminal lifetimes
 still apply.
 
-## Face Punch
+## Insert emoji
 
-Click **Face Punch** beside the microphone in an expanded thread composer to tell the agent you’re
-unhappy with its work and expect better. BB steers the running turn when possible and queues the
-request when it has to wait. Any draft stays in the composer.
-
-The button sends only **Face Punch** in chat. BB reads the command instructions from its user
-`AGENTS.md` when starting or resuming an agent session.
-
-The boxing glove glyph is from Hugeicons Free 4.3.5. See the [MIT notice](icons/LICENSE).
+Click the smile button next to the microphone or choose **Insert emoji** from the composer's **+**
+menu. If the toolbar is collapsed, choose **Insert emoji** from BB's command palette. Search or
+browse common emoji, then select one to insert it at the cursor and return to the draft.
 
 ## Build and verify
 
@@ -29,8 +24,8 @@ bb plugin build plugins/bb-plugin-restart-preview
 bun test plugins/bb-plugin-restart-preview/test
 ```
 
-The tests load the compiled frontend with a fake BB SDK. They verify the action and message delivery
-without sending a live message.
+The tests load the compiled frontend with a fake BB SDK. They verify emoji insertion and preview
+request delivery without sending a live message.
 
 ## Install locally
 

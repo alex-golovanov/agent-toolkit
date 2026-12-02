@@ -1,6 +1,7 @@
-# Restart Preview and Face Punch
+# Restart Preview and Emoji
 
-**Restart Preview** in the thread header asks that thread’s agent to bring the project preview back
-up and share the working link. If the agent is busy, BB queues the request.
+**Restart Preview** in the BB thread header asks the agent to restore the project's live preview. On
+a narrow screen, it appears in the thread menu.
 
-**Face Punch** beside the microphone tells the agent you’re unhappy with its work and expect better.
+**Insert emoji** opens a searchable picker from the composer toolbar or BB's command palette. Select
+an emoji to add it to the current draft.
