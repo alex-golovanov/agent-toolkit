@@ -8,7 +8,7 @@ description: Route AXGV workflow requests, including fresh image generation from
 Use the branch matching the requested outcome. If asked which AXGV workflows are available, list the branches below. If the user names AXGV alone and the current assignment identifies a branch, continue with that branch. Otherwise ask what they want to make.
 
 - **Trace an image** — use the standalone [Trace skill](../trace/SKILL.md) for a coloring page or a registered line drawing.
-- **Sketch-led images** — use the standalone [Sketch-led Images skill](../sketch-led-images/SKILL.md) for fresh renders from a sketch. Its entrypoint contains the process graph and checkpoint instructions. Resume existing AXGV checkpoints there.
+- **Sketch-led images** — use the standalone [Sketch-led Images skill](../sketch-led-images/SKILL.md) for fresh renders from a sketch. Its entrypoint contains the process graph and checkpoint instructions. Resume existing AXGV checkpoints there. To make or reuse an appearance reference across views, follow its [reference card guide](../sketch-led-images/references/reference-cards.md).
 
 - **Motion Series** — use [Motion Series](../motion-series/SKILL.md) for ordered keyframes, shot transitions, or emotion studies that require continuity across stills.
 

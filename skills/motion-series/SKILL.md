@@ -27,7 +27,7 @@ Lead the handoff with the playable result. Record separately what the user liked
 
 ## Agree on the sequence before production
 
-Gather the starting scene, destination, meaningful changes in between, and what must carry across them. Resolve appearance from the user's descriptions, supplied images, and named project cards. Establish framing, sketch method, success criteria, and operating limits at intake. Use existing decisions and delegated choices. Show the brief and resolve consequential gaps before preparing new assets.
+Gather the starting scene, destination, meaningful changes in between, and what must carry across them. Resolve appearance from the user's descriptions, supplied images, and named project cards. When a new view exposes a defining detail, use the [reference card guide](../sketch-led-images/references/reference-cards.md) to check coverage and link the selected version to the frames that use it. Establish framing, sketch method, success criteria, and operating limits at intake. Use existing decisions and delegated choices. Show the brief and resolve consequential gaps before preparing new assets.
 
 When the user asks for a story, settle the action and its payoff in the brief before making more frames. Describe what the material's movement causes or reveals and how the viewer will recognize that consequence in the closing beat.
 
