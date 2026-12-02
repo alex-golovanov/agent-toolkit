@@ -1,9 +1,9 @@
 {
   "name": "bb-plugin-restart-preview",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Send a preview restart or Face Punch command to the open BB thread.",
+  "description": "Restart a project preview or insert emoji into a BB composer draft.",
   "license": "MIT",
   "engines": {
     "bb": ">=0.50.1",
@@ -15,11 +15,11 @@
   },
   "bb": {
     "name": "Restart Preview",
-    "description": "Restore the project preview or tell the thread’s agent to do better.",
+    "description": "Restart a project preview or insert emoji into a BB composer draft.",
     "branding": {
       "icon": "RotateCcw",
       "experimental_icons": {
-        "boxing-glove": "./icons/boxing-glove.svg"
+        "smile": "./icons/smile.svg"
       }
     },
     "server": "./server.js",
