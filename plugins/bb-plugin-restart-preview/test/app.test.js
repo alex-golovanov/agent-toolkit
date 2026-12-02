@@ -91,7 +91,12 @@ function renderPicker(target) {
 
 function pickerControl() {
   return {
-    ownerDocument: { defaultView: { requestAnimationFrame: mock() } },
+    ownerDocument: {
+      addEventListener: mock(),
+      removeEventListener: mock(),
+      defaultView: { requestAnimationFrame: mock() },
+    },
+    closest: () => null,
     isConnected: true,
     focus: mock(),
   };
@@ -209,7 +214,7 @@ describe("Insert emoji", () => {
     expect(second.insert).not.toHaveBeenCalled();
   });
 
-  test("inserts multiple emoji in order and preserves picker focus", () => {
+  test("inserts multiple emoji in order and keeps the picker open", () => {
     const target = draftComposer();
     const [, , results] = renderPicker(target);
     const [first, second] = results.props.children;
@@ -223,15 +228,48 @@ describe("Insert emoji", () => {
     expect(target.experimental_closePopup).not.toHaveBeenCalled();
     expect(target.submit).not.toHaveBeenCalled();
 
-    const [[focusFirst]] = firstControl.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
-    const [[focusSecond]] =
-      secondControl.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
-    focusFirst();
-    expect(firstControl.focus).toHaveBeenCalledWith({ preventScroll: true });
+    for (const control of [firstControl, secondControl]) {
+      const [[afterInsertion]] = control.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
+      afterInsertion();
+      expect(control.focus).not.toHaveBeenCalled();
+    }
+  });
 
-    secondControl.isConnected = false;
-    focusSecond();
-    expect(secondControl.focus).not.toHaveBeenCalled();
+  test("blocks BB's editor focus dismissal only during picker insertion", () => {
+    const target = draftComposer();
+    const root = renderPickerRoot(target);
+    const [, , results] = root.props.children;
+    const control = pickerControl();
+    const search = pickerControl();
+    root.props.ref.current = { contains: (element) => element === search };
+    const focusScope = { addEventListener: mock(), removeEventListener: mock() };
+    control.closest = () => focusScope;
+    const stopImmediatePropagation = mock();
+    const editor = {
+      matches: (selector) => selector === "[data-promptbox-editor-content] [contenteditable]",
+    };
+
+    target.insert.mockImplementation(() => {
+      const [[type, handleFocus, capture]] = focusScope.addEventListener.mock.calls;
+      expect(type).toBe("focus");
+      expect(capture).toBe(true);
+      handleFocus({ target: { matches: () => false }, stopImmediatePropagation });
+      expect(stopImmediatePropagation).not.toHaveBeenCalled();
+      control.ownerDocument.activeElement = editor;
+      handleFocus({ target: editor, relatedTarget: search, stopImmediatePropagation });
+    });
+
+    results.props.children[0].props.onClick({ currentTarget: control });
+    expect(stopImmediatePropagation).toHaveBeenCalledTimes(1);
+    expect(control.ownerDocument.addEventListener).not.toHaveBeenCalled();
+
+    const [[afterInsertion]] = control.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
+    afterInsertion();
+    expect(focusScope.removeEventListener.mock.calls).toEqual(
+      focusScope.addEventListener.mock.calls,
+    );
+    expect(search.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(control.focus).not.toHaveBeenCalled();
   });
 
   test("dismisses on clicks in its composer outside the picker and toggles from the toolbar", () => {
