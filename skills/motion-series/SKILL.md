@@ -7,6 +7,8 @@ description: Plan, stage, and review an ordered series of still keyframes for se
 
 Use Motion Series when the relationship between successive frames matters. The deliverable is an ordered set of stills and a map of how they connect. For alternate styles of a single composition, use [Sketch-led Images](../sketch-led-images/SKILL.md) directly.
 
+Open each job with a fenced ASCII workflow graph in chat. Draw the route for the selected study and requested beat, including its sources, staging method, and the stills or playable shot the user will review. Carry forward a graph already shown for this job and update it when the requested outcome changes.
+
 **NEVER USE A PROCEDURAL APPROXIMATION WITHOUT THE USER’S EXPLICIT APPROVAL FOR THAT METHOD.**
 
 If the agreed method cannot produce the required sketch or motion, explain the gap before making a substitute. Describe what the proposed approximation would invent and wait for the user’s decision. A request to try again, or approval to use a tool such as Blender, does not authorize inventing substitute geometry or motion.

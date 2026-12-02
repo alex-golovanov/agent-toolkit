@@ -7,6 +7,8 @@ description: Trace a supplied image into registered black-on-white coloring-book
 
 When someone supplies or identifies an image and says “trace this,” return a separate, uncolored line drawing. Use the source as a composition reference for this utility generation. Keep the original file. Use Codex built-in Image Gen by default and honor an explicitly named generator.
 
+At the start of a tracing job, show a fenced ASCII graph in chat connecting the named source to the trace, overlay review, and requested deliverable. When tracing is one step in a larger job, use the graph already shown for that job.
+
 1. Inspect the exact source at its native aspect ratio. Choose a few identifying landmarks, especially asymmetries, gaps, and frame crossings. If several candidate images exist, use the one the user identified.
 2. Use the [fixed trace prompt](references/trace-v1.md) verbatim. Append one brief image-specific paragraph pointing out the critical landmarks. Keep the same thin black contours, white ground, and unfilled interiors across subjects. Observe the project's prompt-record and display rules.
 3. Attach the actual source image. For a local file in Codex Image Gen, supply its path in `referenced_image_paths`, join the two text blocks with a blank line in `prompt`, and use `transparent_background: false`. Save the native output separately. A request to trace authorizes this utility step within the existing generation permissions.

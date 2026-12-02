@@ -5,6 +5,8 @@ description: Reproduce a selected image's shape, pose, and framing in fresh rend
 
 # AXGV workflows
 
+Start each job by showing its workflow in chat as a fenced ASCII graph. Name the actual inputs, what each controls, the intended method, and the result the user will review. Reuse that graph when entering a companion skill. If the assignment changes, redraw the affected path before acting.
+
 Use the branch matching the requested outcome. If asked which AXGV workflows are available, list the branches below. If the user names AXGV alone and the current assignment identifies a branch, continue with that branch. Otherwise ask what they want to make.
 
 - **Trace an image** — use the standalone [Trace skill](../trace/SKILL.md) for a coloring page or a registered line drawing.
@@ -14,6 +16,18 @@ Use the branch matching the requested outcome. If asked which AXGV workflows are
 On an existing project, resume from its selected frame and latest checkpoint. A change of generator, resolution, or finish carries forward the visual decisions the user kept. If a companion link is missing in an installed copy of AXGV, open the same path from the Agent Toolkit checkout's `skills/axgv/` directory.
 
 ## Same shape, new finish
+
+For a finish change that keeps the scene lighting, the opening graph can look like this. Replace the labels with the user's selected frame and references.
+
+```text
+Selected frame --> Trace --> Check overlay --> Sketch fixes shape --+
+                     ^             |                                |
+                     +--- drift ---+                                |
+Original frame supplies scene and light ----------------------------+--> Fresh render
+Material card supplies finish on the named surface -----------------+         |
+                                                                             v
+                                                                  Review outline and finish
+```
 
 1. Open the exact selected frame. Reuse its accepted composition sketch if available. When only the frame exists and the sketch method is open, use Trace on that frame. Compare the drawing to the original at the same size, including the outer contour, contacts, and surrounding gaps. Correct a displaced outline at the sketch stage.
 2. Before sending a fresh render, inspect the **actual image inputs to the generator**. Attach the checked sketch for geometry, the original when it supplies the setting or light, and the supplied appearance references for the surfaces they control. Identify each attachment by order or supported reference name. If an intended image is missing, correct the request before sending. Viewing an image in chat or describing its features in the prompt does not attach it.
