@@ -214,6 +214,39 @@ describe("Insert emoji", () => {
     expect(second.insert).not.toHaveBeenCalled();
   });
 
+  test("browses new favorites and searches for facepalms and unusual emoji", () => {
+    const target = draftComposer();
+    const [, search, grid] = renderPicker(target);
+    const glyphs = grid.props.children.map((button) => button.props.children);
+    expect(glyphs.slice(0, 32)).toContain("🤦");
+    expect(glyphs.slice(0, 32)).toContain("🦈");
+    expect(new Set(glyphs).size).toBe(glyphs.length);
+
+    search.props.onChange({ currentTarget: { value: "face palms" } });
+    const [, , facepalms] = renderPicker(target);
+    expect(facepalms.props.children.map((button) => button.props.children)).toEqual([
+      "🤦",
+      "🤦‍♀️",
+      "🤦‍♂️",
+      "🤦🏻",
+      "🤦🏼",
+      "🤦🏽",
+      "🤦🏾",
+      "🤦🏿",
+    ]);
+
+    search.props.onChange({ currentTarget: { value: "sharks" } });
+    const [, , sharks] = renderPicker(target);
+    expect(sharks.props.children.map((button) => button.props.children)).toEqual(["🦈"]);
+    sharks.props.children[0].props.onClick({ currentTarget: pickerControl() });
+    expect(target.insert.mock.calls).toEqual([["🦈"]]);
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+
+    search.props.onChange({ currentTarget: { value: "disco ball" } });
+    const [, , disco] = renderPicker(target);
+    expect(disco.props.children.map((button) => button.props.children)).toEqual(["🪩"]);
+  });
+
   test("inserts multiple emoji in order and keeps the picker open", () => {
     const target = draftComposer();
     const [, , results] = renderPicker(target);
