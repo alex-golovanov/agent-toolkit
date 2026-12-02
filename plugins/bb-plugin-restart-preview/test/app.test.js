@@ -337,28 +337,25 @@ describe("Insert emoji", () => {
     expect(promptbox.removeEventListener).toHaveBeenCalledWith(event, dismiss);
   });
 
-  test("inserts the matched emoji on Enter without submitting the draft", () => {
+  test("dismisses on Enter without inserting an emoji or submitting the draft", () => {
     const target = draftComposer();
     const [, search] = renderPicker(target);
     search.props.onChange({ currentTarget: { value: "thumb up" } });
-    const [, filteredSearch] = renderPicker(target);
+    const picker = renderPickerRoot(target);
     const stopPropagation = mock();
     const preventDefault = mock();
-    const event = {
-      key: "Enter",
-      currentTarget: pickerControl(),
-      nativeEvent: { isComposing: true },
-      stopPropagation,
-      preventDefault,
-    };
-    filteredSearch.props.onKeyDown(event);
-    expect(target.insert).not.toHaveBeenCalled();
+    const event = { key: "Enter", nativeEvent: {}, stopPropagation, preventDefault };
 
-    filteredSearch.props.onKeyDown({ ...event, nativeEvent: { isComposing: false } });
-    expect(target.insert.mock.calls).toEqual([["👍"]]);
+    picker.props.onKeyDownCapture({ ...event, nativeEvent: { isComposing: true } });
+    picker.props.onKeyDownCapture({ ...event, keyCode: 229 });
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+
+    picker.props.onKeyDownCapture(event);
+    expect(target.experimental_closePopup).toHaveBeenCalledTimes(1);
     expect(preventDefault).toHaveBeenCalledTimes(1);
     expect(stopPropagation).toHaveBeenCalledTimes(1);
-    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+    expect(target.insert).not.toHaveBeenCalled();
     expect(target.submit).not.toHaveBeenCalled();
   });
 
@@ -379,15 +376,21 @@ describe("Insert emoji", () => {
     expect(focusSecond).toHaveBeenCalledTimes(1);
   });
 
-  test("shows an empty result without inserting or closing", () => {
+  test("shows an empty result and still dismisses on Enter", () => {
     const target = draftComposer();
     const [, search] = renderPicker(target);
     search.props.onChange({ currentTarget: { value: "xyz987" } });
-    const [, filteredSearch, empty] = renderPicker(target);
+    const picker = renderPickerRoot(target);
+    const [, , empty] = picker.props.children;
     expect(empty.props.role).toBe("status");
     expect(empty.props.children).toBe("No matching emoji");
-    filteredSearch.props.onKeyDown({ key: "Enter", nativeEvent: {} });
+    picker.props.onKeyDownCapture({
+      key: "Enter",
+      nativeEvent: {},
+      preventDefault: mock(),
+      stopPropagation: mock(),
+    });
     expect(target.insert).not.toHaveBeenCalled();
-    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+    expect(target.experimental_closePopup).toHaveBeenCalledTimes(1);
   });
 });
