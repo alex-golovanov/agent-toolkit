@@ -104,16 +104,17 @@ function EmojiPicker() {
     }
   }
 
+  function handlePickerKey(event) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    event.stopPropagation();
+    composer.experimental_closePopup();
+  }
+
   function handleSearchKey(event) {
-    if (event.nativeEvent.isComposing || results.length === 0) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      buttons.current[active]?.focus();
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      event.stopPropagation();
-      insertEmoji(results[active][0], event.currentTarget);
-    }
+    if (event.key !== "ArrowDown" || event.nativeEvent.isComposing || results.length === 0) return;
+    event.preventDefault();
+    buttons.current[active]?.focus();
   }
 
   function handleEmojiKey(event, index) {
@@ -145,7 +146,12 @@ function EmojiPicker() {
   }
 
   return (
-    <div ref={picker} data-restart-preview-emoji-picker="" className="p-2">
+    <div
+      ref={picker}
+      data-restart-preview-emoji-picker=""
+      className="p-2"
+      onKeyDownCapture={handlePickerKey}
+    >
       <label htmlFor={searchId} className="sr-only">
         Search emoji
       </label>

@@ -13,7 +13,7 @@ still apply.
 Click the smile button next to the microphone or choose **Insert emoji** from the composer's **+**
 menu. If the toolbar is collapsed, choose **Insert emoji** from BB's command palette. Search or
 browse common emoji and keep selecting to insert them at the cursor. Click outside the picker or
-press Escape when you are done.
+press Enter or Escape when you are done.
 
 ## Build and verify
 
