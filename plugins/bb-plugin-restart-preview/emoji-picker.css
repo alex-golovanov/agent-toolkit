@@ -1,0 +1,5 @@
+/* BB sizes its desktop typeahead to the whole composer. Narrow just our dialog. */
+[data-promptbox-typeahead-menu][role="dialog"]:has([data-restart-preview-emoji-picker]) {
+  left: auto;
+  width: min(calc(100% + 2px), 20rem);
+}
