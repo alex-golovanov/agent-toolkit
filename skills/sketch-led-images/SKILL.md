@@ -21,7 +21,7 @@ Agree on final pixel dimensions and orientation at intake for a 2K or 4K deliver
 
 Post short updates as decisions happen, early enough for the user to redirect the next attempt. Continue within the settled brief and existing authorization while the user is away.
 
-- At intake, show the chosen sketch method and the selected composition and appearance sources with their roles and the visible requirements that will decide the review.
+- Open the job with a fenced ASCII workflow graph in chat. Connect the selected composition source, sketch method, and appearance inputs to the render and its visible review criteria. Use the actual inputs for this job. A graph already shown at AXGV intake carries through here.
 - When the sketch is ready, show the actual drawing and, for a trace, link the overlay. Point out any meaningful drift. Before dispatch, identify the sketch version, ordered cards, written direction, and what this attempt changes.
 - Show each returned candidate as a preview or a direct image link while reviewing it. Before another submission, say what passed, what missed, and which input or instruction will change. During a long wait, report the last known submission state and which step is pending.
 - Check for user steering before each submission. On a stop or pause, halt further submissions and record any in-flight job. On redirection, apply the new instruction before continuing. Report cancellation only when confirmed. Keep the latest attempt and decision in the checkpoint so this survives handoff.
