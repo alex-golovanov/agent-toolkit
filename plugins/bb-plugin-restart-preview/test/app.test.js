@@ -7,6 +7,7 @@ const promptDocument = await Bun.file(
 ).text();
 const prompt = promptDocument.split("```text\n")[1].split("\n```")[0];
 
+const effects = [];
 let hookValues = [];
 let hookIndex = 0;
 const element = (type, props) => ({ type, props });
@@ -24,6 +25,7 @@ try {
       useComposer: () => composer,
     },
     react: {
+      useEffect: (effect) => effects.push(effect),
       useId: () => "search-emoji",
       useRef: (current) => ({ current }),
       useState(initial) {
@@ -70,16 +72,29 @@ function actionFor(threadId, send, archivedAt = null) {
 function draftComposer() {
   return {
     experimental_openPopup: mock(() => true),
-    experimental_closePopup: mock(),
+    experimental_closePopup: mock(() => true),
     insert: mock(),
     submit: mock(),
   };
 }
 
-function renderPicker(target) {
+function renderPickerRoot(target) {
   composer = target;
   hookIndex = 0;
-  return customization.experimental_popups[0].component().props.children;
+  effects.length = 0;
+  return customization.experimental_popups[0].component();
+}
+
+function renderPicker(target) {
+  return renderPickerRoot(target).props.children;
+}
+
+function pickerControl() {
+  return {
+    ownerDocument: { defaultView: { requestAnimationFrame: mock() } },
+    isConnected: true,
+    focus: mock(),
+  };
 }
 
 beforeEach(() => {
@@ -165,7 +180,7 @@ describe("Insert emoji", () => {
     expect(menu.label).toBe("Insert emoji");
     expect(emojiCommand.title).toBe("Insert emoji");
 
-    toolbarButton.props.onClick();
+    toolbarButton.props.onClick({ currentTarget: { closest: () => null } });
     menu.run({ composer });
     emojiCommand.run({ composer });
 
@@ -187,11 +202,68 @@ describe("Insert emoji", () => {
     expect(results.props.children.map((button) => button.props["aria-label"])).toEqual(["Rocket"]);
 
     renderPicker(second);
-    results.props.children[0].props.onClick();
+    results.props.children[0].props.onClick({ currentTarget: pickerControl() });
     expect(first.insert.mock.calls).toEqual([["🚀"]]);
-    expect(first.experimental_closePopup).toHaveBeenCalledTimes(1);
+    expect(first.experimental_closePopup).not.toHaveBeenCalled();
     expect(first.submit).not.toHaveBeenCalled();
     expect(second.insert).not.toHaveBeenCalled();
+  });
+
+  test("inserts multiple emoji in order and preserves picker focus", () => {
+    const target = draftComposer();
+    const [, , results] = renderPicker(target);
+    const [first, second] = results.props.children;
+    const firstControl = pickerControl();
+    const secondControl = pickerControl();
+
+    first.props.onClick({ currentTarget: firstControl });
+    second.props.onClick({ currentTarget: secondControl });
+
+    expect(target.insert.mock.calls).toEqual([[first.props.children], [second.props.children]]);
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+    expect(target.submit).not.toHaveBeenCalled();
+
+    const [[focusFirst]] = firstControl.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
+    const [[focusSecond]] =
+      secondControl.ownerDocument.defaultView.requestAnimationFrame.mock.calls;
+    focusFirst();
+    expect(firstControl.focus).toHaveBeenCalledWith({ preventScroll: true });
+
+    secondControl.isConnected = false;
+    focusSecond();
+    expect(secondControl.focus).not.toHaveBeenCalled();
+  });
+
+  test("dismisses on clicks in its composer outside the picker and toggles from the toolbar", () => {
+    const target = draftComposer();
+    const root = renderPickerRoot(target);
+    const promptbox = {
+      addEventListener: mock(),
+      removeEventListener: mock(),
+      querySelector: () => root,
+    };
+    const emoji = { closest: () => null };
+    const popup = { closest: () => promptbox, contains: (element) => element === emoji };
+    root.props.ref.current = { closest: () => popup };
+    const cleanup = effects[0]();
+    const [[event, dismiss]] = promptbox.addEventListener.mock.calls;
+    expect(event).toBe("pointerdown");
+
+    dismiss({ target: emoji });
+    dismiss({ target: { closest: () => true } });
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+
+    dismiss({ target: { closest: () => null } });
+    expect(target.experimental_closePopup).toHaveBeenCalledTimes(1);
+
+    customization.actions[0].component().props.onClick({
+      currentTarget: { closest: () => promptbox },
+    });
+    expect(target.experimental_closePopup).toHaveBeenCalledTimes(2);
+    expect(target.experimental_openPopup).not.toHaveBeenCalled();
+
+    cleanup();
+    expect(promptbox.removeEventListener).toHaveBeenCalledWith(event, dismiss);
   });
 
   test("inserts the matched emoji on Enter without submitting the draft", () => {
@@ -203,6 +275,7 @@ describe("Insert emoji", () => {
     const preventDefault = mock();
     const event = {
       key: "Enter",
+      currentTarget: pickerControl(),
       nativeEvent: { isComposing: true },
       stopPropagation,
       preventDefault,
@@ -214,6 +287,7 @@ describe("Insert emoji", () => {
     expect(target.insert.mock.calls).toEqual([["👍"]]);
     expect(preventDefault).toHaveBeenCalledTimes(1);
     expect(stopPropagation).toHaveBeenCalledTimes(1);
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
     expect(target.submit).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 import { experimental_Icon as Icon, useComposer } from "@get-bb/plugin-sdk/app";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import "./emoji-picker.css";
@@ -7,6 +7,9 @@ import "./emoji-picker.css";
 const pickerId = "emoji-picker";
 const icon = "restart-preview/smile";
 const columns = 8;
+const promptboxSelector = "[data-promptbox]";
+const pickerSelector = "[data-restart-preview-emoji-picker]";
+const triggerSelector = "[data-restart-preview-emoji-trigger]";
 
 const emojis = [
   ["😀", "Grinning face", "smile happy"],
@@ -123,11 +126,16 @@ function EmojiButton() {
       title="Insert emoji"
       aria-label="Insert emoji"
       aria-haspopup="dialog"
+      data-restart-preview-emoji-trigger=""
       className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-md px-2 text-muted-foreground hover:bg-state-hover hover:text-foreground active:bg-state-active focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring max-md:pointer-coarse:h-10 max-md:pointer-coarse:px-3"
       onMouseDown={(event) => {
         if (event.button === 0) event.preventDefault();
       }}
-      onClick={() => openEmojiPicker({ composer })}
+      onClick={(event) => {
+        const promptbox = event.currentTarget.closest(promptboxSelector);
+        if (promptbox?.querySelector(pickerSelector) && composer.experimental_closePopup()) return;
+        openEmojiPicker({ composer });
+      }}
     >
       <Icon name={icon} className="size-4" aria-hidden="true" />
     </button>
@@ -137,6 +145,7 @@ function EmojiButton() {
 function EmojiPicker() {
   const composer = useComposer();
   const searchId = useId();
+  const picker = useRef(null);
   const searchField = useRef(null);
   const buttons = useRef([]);
   const [query, setQuery] = useState("");
@@ -147,9 +156,28 @@ function EmojiPicker() {
     return terms.every((term) => searchable.includes(term));
   });
 
-  function insertEmoji(glyph) {
+  useEffect(() => {
+    const popup = picker.current?.closest("[data-promptbox-typeahead-menu]");
+    const promptbox = popup?.closest(promptboxSelector);
+    if (!promptbox) return;
+
+    // BB already handles clicks outside the composer and outside its mobile drawer.
+    function dismissFromComposer(event) {
+      if (!popup.contains(event.target) && !event.target.closest?.(triggerSelector)) {
+        composer.experimental_closePopup();
+      }
+    }
+
+    promptbox.addEventListener("pointerdown", dismissFromComposer);
+    return () => promptbox.removeEventListener("pointerdown", dismissFromComposer);
+  }, [composer]);
+
+  function insertEmoji(glyph, control) {
     composer.insert(glyph);
-    composer.experimental_closePopup();
+    // The editor focuses itself on the next frame when inserting at the caret.
+    control.ownerDocument.defaultView?.requestAnimationFrame(() => {
+      if (control.isConnected) control.focus({ preventScroll: true });
+    });
   }
 
   function handleSearchKey(event) {
@@ -160,7 +188,7 @@ function EmojiPicker() {
     } else if (event.key === "Enter") {
       event.preventDefault();
       event.stopPropagation();
-      insertEmoji(results[active][0]);
+      insertEmoji(results[active][0], event.currentTarget);
     }
   }
 
@@ -193,7 +221,7 @@ function EmojiPicker() {
   }
 
   return (
-    <div data-restart-preview-emoji-picker="" className="p-2">
+    <div ref={picker} data-restart-preview-emoji-picker="" className="p-2">
       <label htmlFor={searchId} className="sr-only">
         Search emoji
       </label>
@@ -225,7 +253,7 @@ function EmojiPicker() {
               tabIndex={active === index ? 0 : -1}
               onFocus={() => setActive(index)}
               onKeyDown={(event) => handleEmojiKey(event, index)}
-              onClick={() => insertEmoji(glyph)}
+              onClick={(event) => insertEmoji(glyph, event.currentTarget)}
               className="grid min-h-8 min-w-0 cursor-pointer place-items-center rounded-md text-xl leading-none hover:bg-state-hover active:bg-state-active focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring max-md:pointer-coarse:min-h-9"
             >
               {glyph}
