@@ -2,42 +2,59 @@ import { experimental_Icon as Icon, useComposer } from "@get-bb/plugin-sdk/app";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import "./emoji-picker.css";
+
 const pickerId = "emoji-picker";
 const icon = "restart-preview/smile";
 const columns = 8;
 
 const emojis = [
   ["😀", "Grinning face", "smile happy"],
-  ["😄", "Smiling face", "grin happy"],
   ["😂", "Face with tears of joy", "laugh lol cry"],
+  ["🙂", "Slightly smiling face", "smile happy"],
+  ["😉", "Winking face", "wink"],
+  ["😍", "Smiling face with heart-eyes", "love"],
+  ["🤔", "Thinking face", "hmm"],
+  ["😅", "Grinning face with sweat", "relief laugh"],
+  ["😭", "Loudly crying face", "sad sob"],
+  ["👍", "Thumbs up", "approve yes +1"],
+  ["👎", "Thumbs down", "disapprove no -1"],
+  ["🙌", "Raising hands", "hooray"],
+  ["🙏", "Folded hands", "thanks please pray"],
+  ["❤️", "Red heart", "love"],
+  ["🎉", "Party popper", "celebrate tada confetti"],
+  ["🔥", "Fire", "hot lit"],
+  ["✨", "Sparkles", "magic"],
+  ["✅", "Check mark button", "done yes pass tick"],
+  ["❌", "Cross mark", "no cancel fail x"],
+  ["👀", "Eyes", "look"],
+  ["🚀", "Rocket", "launch ship"],
+  ["💡", "Light bulb", "idea"],
+  ["😎", "Smiling face with sunglasses", "cool"],
+  ["💯", "Hundred points", "100 perfect"],
+  ["🤝", "Handshake", "deal agreement"],
+  ["😄", "Smiling face", "grin happy"],
   ["🤣", "Rolling on the floor laughing", "rofl lol"],
   ["😊", "Smiling face with smiling eyes", "blush happy"],
-  ["🙂", "Slightly smiling face", "smile happy"],
   ["🙃", "Upside-down face", "silly sarcasm"],
-  ["😉", "Winking face", "wink"],
   ["🥰", "Smiling face with hearts", "love"],
-  ["😍", "Smiling face with heart-eyes", "love"],
   ["😘", "Face blowing a kiss"],
   ["😋", "Face savoring food", "yum"],
-  ["😎", "Smiling face with sunglasses", "cool"],
   ["🤓", "Nerd face", "glasses"],
   ["🤩", "Star-struck", "excited"],
   ["🥳", "Partying face", "celebrate party"],
   ["😏", "Smirking face", "smirk"],
-  ["🤔", "Thinking face", "hmm"],
   ["🫡", "Saluting face", "salute"],
   ["🤫", "Shushing face", "quiet hush"],
   ["🤐", "Zipper-mouth face", "quiet"],
   ["😐", "Neutral face"],
   ["🙄", "Face with rolling eyes", "eye roll"],
   ["😬", "Grimacing face", "awkward"],
-  ["😅", "Grinning face with sweat", "relief laugh"],
   ["😮", "Face with open mouth", "surprised wow"],
   ["😳", "Flushed face", "embarrassed"],
   ["🥹", "Face holding back tears", "touched"],
   ["🥺", "Pleading face", "puppy eyes"],
   ["😢", "Crying face", "sad tear"],
-  ["😭", "Loudly crying face", "sad sob"],
   ["😤", "Face with steam from nose", "angry"],
   ["😡", "Enraged face", "angry mad"],
   ["🤯", "Exploding head", "mind blown"],
@@ -45,21 +62,15 @@ const emojis = [
   ["😴", "Sleeping face", "tired zzz"],
   ["🙈", "See-no-evil monkey", "hide"],
   ["💀", "Skull", "dead"],
-  ["👀", "Eyes", "look"],
   ["👋", "Waving hand", "hello goodbye"],
-  ["👍", "Thumbs up", "approve yes +1"],
-  ["👎", "Thumbs down", "disapprove no -1"],
   ["👏", "Clapping hands", "clap applause"],
-  ["🙌", "Raising hands", "hooray"],
-  ["🙏", "Folded hands", "thanks please pray"],
-  ["🤝", "Handshake", "deal agreement"],
   ["💪", "Flexed biceps", "strong muscle"],
   ["👌", "OK hand", "okay"],
   ["✌️", "Victory hand", "peace"],
   ["🤞", "Crossed fingers", "luck"],
   ["🫶", "Heart hands", "love"],
   ["👊", "Oncoming fist", "fist bump"],
-  ["❤️", "Red heart", "love"],
+  ["🥊", "Boxing glove", "punch boxing"],
   ["🧡", "Orange heart", "love"],
   ["💛", "Yellow heart", "love"],
   ["💚", "Green heart", "love"],
@@ -68,14 +79,8 @@ const emojis = [
   ["🖤", "Black heart", "love"],
   ["🤍", "White heart", "love"],
   ["💔", "Broken heart", "sad"],
-  ["✨", "Sparkles", "magic"],
   ["⭐", "Star", "favorite"],
-  ["🔥", "Fire", "hot lit"],
-  ["💯", "Hundred points", "100 perfect"],
-  ["🎉", "Party popper", "celebrate tada confetti"],
   ["🎊", "Confetti ball", "party celebrate"],
-  ["🚀", "Rocket", "launch ship"],
-  ["💡", "Light bulb", "idea"],
   ["🧠", "Brain", "think"],
   ["🏆", "Trophy", "win"],
   ["🐛", "Bug", "debug"],
@@ -91,8 +96,6 @@ const emojis = [
   ["🍕", "Pizza", "food"],
   ["👻", "Ghost", "boo"],
   ["🦄", "Unicorn"],
-  ["✅", "Check mark button", "done yes pass tick"],
-  ["❌", "Cross mark", "no cancel fail x"],
   ["❓", "Question mark", "help"],
   ["❗", "Exclamation mark", "important"],
   ["⚠️", "Warning", "caution alert"],
@@ -190,7 +193,7 @@ function EmojiPicker() {
   }
 
   return (
-    <div className="ml-auto w-full max-w-sm rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-md">
+    <div data-restart-preview-emoji-picker="" className="p-2">
       <label htmlFor={searchId} className="sr-only">
         Search emoji
       </label>
@@ -206,10 +209,10 @@ function EmojiPicker() {
           setActive(0);
         }}
         onKeyDown={handleSearchKey}
-        className="mb-2 h-8 w-full rounded-md border border-border bg-background px-2 text-base outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
+        className="mb-2 h-8 w-full rounded-md border border-border bg-background px-2 text-base outline-none focus-visible:border-ring md:text-sm"
       />
       {results.length ? (
-        <div className="grid max-h-44 grid-cols-8 gap-0.5 overflow-y-auto p-0.5">
+        <div className="grid max-h-[min(13rem,40dvh)] grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain p-0.5">
           {results.map(([glyph, name], index) => (
             <button
               key={glyph}
