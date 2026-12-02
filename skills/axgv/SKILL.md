@@ -1,6 +1,6 @@
 ---
 name: axgv
-description: Route AXGV workflow requests, including fresh image generation from a composition sketch with separate character, object, material, and style references.
+description: Reproduce a selected image's shape, pose, and framing in fresh renders with different materials or styles. Route AXGV tracing, reference-card, and motion-series work.
 ---
 
 # AXGV workflows
@@ -8,9 +8,16 @@ description: Route AXGV workflow requests, including fresh image generation from
 Use the branch matching the requested outcome. If asked which AXGV workflows are available, list the branches below. If the user names AXGV alone and the current assignment identifies a branch, continue with that branch. Otherwise ask what they want to make.
 
 - **Trace an image** — use the standalone [Trace skill](../trace/SKILL.md) for a coloring page or a registered line drawing.
-- **Sketch-led images** — use the standalone [Sketch-led Images skill](../sketch-led-images/SKILL.md) for fresh renders from a sketch. Its entrypoint contains the process graph and checkpoint instructions. Resume existing AXGV checkpoints there. To make or reuse an appearance reference across views, follow its [reference card guide](../sketch-led-images/references/reference-cards.md).
-
+- **Sketch-led images** — use [Sketch-led Images](../sketch-led-images/SKILL.md) when the user wants the same subject in the same pose with a new finish, including when the starting point is a photograph. To make or reuse an appearance reference, follow its [reference card guide](../sketch-led-images/references/reference-cards.md).
 - **Motion Series** — use [Motion Series](../motion-series/SKILL.md) for ordered keyframes, shot transitions, or emotion studies that require continuity across stills.
+
+On an existing project, resume from its selected frame and latest checkpoint. A change of generator, resolution, or finish carries forward the visual decisions the user kept. If a companion link is missing in an installed copy of AXGV, open the same path from the Agent Toolkit checkout's `skills/axgv/` directory.
+
+## Same shape, new finish
+
+1. Open the exact selected frame. Reuse its accepted composition sketch if available. When only the frame exists and the sketch method is open, use Trace on that frame. Compare the drawing to the original at the same size, including the outer contour, contacts, and surrounding gaps. Correct a displaced outline at the sketch stage.
+2. Before sending a fresh render, inspect the **actual image inputs to the generator**. Attach the checked sketch for geometry, the original when it supplies the setting or light, and the supplied appearance references for the surfaces they control. Identify each attachment by order or supported reference name. If an intended image is missing, correct the request before sending. Viewing an image in chat or describing its features in the prompt does not attach it.
+3. Keep the same sketch across finish variants. Compare each result with the sketch for shape and placement, and with its appearance source for finish. If the first variant loses the shape, check its submitted images and the sketch overlay before repeating the attempt.
 
 ## Image generator selection
 

@@ -15,3 +15,5 @@ When someone supplies or identifies an image and says “trace this,” return a
 If the user requests a closer trace, start again from the original within the remaining authorization. Keep the shared prompt and focus the landmark paragraph on the missed edges. Inspect the new version for both displaced outlines and added lines that could read as structural features. Save each drawing separately.
 
 A reconstruction or style-transfer request is a separate task. For a requested reconstruction check, render from the trace and the original style description, hold the original image aside for comparison, and record any appearance references provided. For another style, keep the same trace and change the appearance direction. If that later render needs a visual appearance reference, use the [reference card guide](../sketch-led-images/references/reference-cards.md).
+
+When the requested deliverable is a finished frame with the same shape and a new material, the checked trace is an intermediate. Carry that actual drawing into the render using [AXGV's same-shape workflow](../axgv/SKILL.md#same-shape-new-finish).
