@@ -8,6 +8,7 @@ const pickerId = "emoji-picker";
 const icon = "restart-preview/smile";
 const columns = 8;
 const promptboxSelector = "[data-promptbox]";
+const editorSelector = "[data-promptbox-editor-content] [contenteditable]";
 const pickerSelector = "[data-restart-preview-emoji-picker]";
 const triggerSelector = "[data-restart-preview-emoji-trigger]";
 
@@ -173,11 +174,33 @@ function EmojiPicker() {
   }, [composer]);
 
   function insertEmoji(glyph, control) {
-    composer.insert(glyph);
-    // The editor focuses itself on the next frame when inserting at the caret.
-    control.ownerDocument.defaultView?.requestAnimationFrame(() => {
-      if (control.isConnected) control.focus({ preventScroll: true });
-    });
+    const { ownerDocument } = control;
+    const view = ownerDocument.defaultView;
+    if (!view) return composer.insert(glyph);
+    const focusScope = control.closest(promptboxSelector) ?? ownerDocument;
+    const panel = picker.current;
+    let focusToRestore;
+
+    // BB focuses the editor when inserting at the caret, and its focus handler dismisses the picker.
+    function ignoreInsertionFocus(event) {
+      if (!control.isConnected || !event.target.matches?.(editorSelector)) return;
+      event.stopImmediatePropagation();
+
+      const previous = event.relatedTarget;
+      focusToRestore = previous && panel?.contains(previous) ? previous : control;
+    }
+
+    focusScope.addEventListener("focus", ignoreInsertionFocus, true);
+    try {
+      composer.insert(glyph);
+    } finally {
+      view.requestAnimationFrame(() => {
+        focusScope.removeEventListener("focus", ignoreInsertionFocus, true);
+        if (focusToRestore?.isConnected && ownerDocument.activeElement?.matches(editorSelector)) {
+          focusToRestore.focus({ preventScroll: true });
+        }
+      });
+    }
   }
 
   function handleSearchKey(event) {
