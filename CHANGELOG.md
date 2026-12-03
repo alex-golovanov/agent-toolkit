@@ -10,6 +10,10 @@ schemas change when measurement compatibility changes.
 - AXGV skill with a sketch-led image workflow for staging, separate appearance references,
   scale checks, and review of fresh renders.
 
+- AXGV dispatch and result cards: one shared format for generation inputs, the exact prompt, paid
+  scope, and each returned image's verdicts and evidence across trace, sketch-led images, and
+  motion series.
+
 - Square Tab Close 0.1.0: right-side panel-tab close buttons with equal padding and explicit square
   dimensions, persistent left icons, larger square touch controls, and isolated regression checks.
 

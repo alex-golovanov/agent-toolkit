@@ -31,7 +31,7 @@ Save the selected image under a stable version. In the existing project record, 
 
 ## Use the card in a fresh render
 
-Attach the current shot's sketch and the selected visual evidence for each subject or surface. Open the copies going into the request and identify each by its position or supported reference name. State what to take from each and where it belongs. Carry written modifiers into the prompt. If the selected route lacks room for essential inputs, resolve that constraint before dispatch.
+Attach the current shot's sketch and the selected visual evidence for each subject or surface. Open the copies going into the request and identify each by its position or supported reference name. State what to take from each and where it belongs, and show those attachments inline in the [dispatch card](../../axgv/references/dispatch-and-result-cards.md) before the send. Carry written modifiers into the prompt. If the selected route lacks room for essential inputs, resolve that constraint before dispatch.
 
 Runway's Gen-4 Image guide demonstrates a profile from a character reference, describes sketch control over placement, and shows wardrobe variation across outputs. OpenAI's picture-book example reuses one character image and repeats defining details while asking for a kneeling pose in a new scene. Both illustrate reference use. Whether a multi-view sheet preserves a particular feature better than a single image remains a question for the intended model and shot. [Runway Gen-4 References](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References) · [OpenAI character example](https://developers.openai.com/api/docs/guides/image-prompting#keep-a-character-consistent)
 

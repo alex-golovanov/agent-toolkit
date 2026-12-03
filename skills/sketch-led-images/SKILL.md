@@ -19,11 +19,11 @@ Agree on final pixel dimensions and orientation at intake for a 2K or 4K deliver
 
 ## Show the work in chat
 
-Post short updates as decisions happen, early enough for the user to redirect the next attempt. Continue within the settled brief and existing authorization while the user is away.
+Post short updates as decisions happen, early enough for the user to redirect the next attempt. Continue within the settled brief and existing authorization while the user is away. Present inputs and results in the shared [dispatch and result cards](../axgv/references/dispatch-and-result-cards.md), never in a free-form layout.
 
 - Open the job with a fenced ASCII workflow graph in chat. Connect the selected composition source, sketch method, and appearance inputs to the render and its visible review criteria. Use the actual inputs for this job. A graph already shown at AXGV intake carries through here.
-- When the sketch is ready, show the actual drawing and, for a trace, link the overlay. Point out any meaningful drift. Before dispatch, identify the sketch version, ordered cards, written direction, and what this attempt changes.
-- Show each returned candidate as a preview or a direct image link while reviewing it. Before another submission, say what passed, what missed, and which input or instruction will change. During a long wait, report the last known submission state and which step is pending.
+- When the sketch is ready, show the actual drawing and, for a trace, link the overlay. Point out any meaningful drift. Before dispatch, show the dispatch card: sketch version, ordered cards, written direction, the exact prompt, the paid scope, and what this attempt changes.
+- Show each returned candidate in a result card with the image inline, every must-pass verdict and its evidence, and the next action. A direct image link replaces the inline image only when the host cannot render it. Before another submission, the card states what passed, what missed, and which input or instruction will change. During a long wait, report the last known submission state and which step is pending.
 - Check for user steering before each submission. On a stop or pause, halt further submissions and record any in-flight job. On redirection, apply the new instruction before continuing. Report cancellation only when confirmed. Keep the latest attempt and decision in the checkpoint so this survives handoff.
 
 ## Process graph
@@ -54,7 +54,7 @@ Post short updates as decisions happen, early enough for the user to redirect th
 [5] Verify the actual generation inputs
      |   Sketch controls geometry. Cards and text control
      |   identity, style, or material in their assigned regions.
-     +--> CHAT: show sketch version, ordered inputs, and prompt
+     +--> CHAT: dispatch card with inputs, exact prompt, paid scope
      +-- Wrong file, role, or wording --> Correct --> Repeat [5]
      v
 [6] Generate one fresh image within the remaining allowance
@@ -63,7 +63,7 @@ Post short updates as decisions happen, early enough for the user to redirect th
 [7] Review the candidate against the settled brief
      |   Compare geometry to sketch and appearance to its sources.
      |   Mark each must-pass check as pass, fail, or uncertain.
-     +--> CHAT: show image, verdict, and proposed next action
+     +--> CHAT: result card with image, verdicts, evidence, next action
      |
      +-- All required checks pass --> Finish at delivery size --> Deliver
      +-- Error already in sketch --> Return to [3]
