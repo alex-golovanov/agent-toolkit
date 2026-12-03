@@ -111,7 +111,7 @@ def markdown_links(path, root):
 
 
 def validate_bb_collection(root):
-    """Check this collection's dependency-free, headless BB plugin packages."""
+    """Check this collection's dependency-free BB plugin packages."""
     collection = read_object(root / ".bb/plugins.json")
     if collection.get("schemaVersion") != 1 or collection.get("name") != "agent-toolkit":
         raise ValueError("Invalid BB collection identity or schema version")
@@ -145,6 +145,8 @@ def validate_bb_collection(root):
         entry_path = local_path(source, bb.get("server"))
         if not entry_path.is_file():
             raise ValueError(f"{name}: missing BB server entry")
+        if "app" in bb and not local_path(source, bb["app"]).is_file():
+            raise ValueError(f"{name}: missing BB app entry")
         if manifest.get("dependencies") or manifest.get("devDependencies"):
             raise ValueError(f"{name}: BB plugin must remain dependency-free")
         if bb.get("skills") != []:

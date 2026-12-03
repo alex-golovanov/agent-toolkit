@@ -1,0 +1,29 @@
+{
+  "name": "bb-plugin-restart-preview",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Restart a project preview or insert emoji into a BB composer draft.",
+  "license": "MIT",
+  "engines": {
+    "bb": ">=0.50.1",
+    "bbPluginSdk": ">=0.6.157 <0.7.0"
+  },
+  "scripts": {
+    "build": "bb plugin build .",
+    "test": "bun test"
+  },
+  "bb": {
+    "name": "Restart Preview",
+    "description": "Restart a project preview or insert emoji into a BB composer draft.",
+    "branding": {
+      "icon": "RotateCcw",
+      "experimental_icons": {
+        "smile": "./icons/smile.svg"
+      }
+    },
+    "server": "./server.js",
+    "app": "./app.js",
+    "skills": []
+  }
+}

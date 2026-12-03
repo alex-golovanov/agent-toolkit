@@ -1,0 +1,22 @@
+{
+  "name": "bb-plugin-qwen-usage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Show Qwen’s weekly subscription balance in BB.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.50.1",
+    "bbPluginSdk": ">=0.6.157 <0.7.0"
+  },
+  "bb": {
+    "name": "Qwen Usage",
+    "description": "Show your Qwen weekly balance and account in BB.",
+    "branding": {
+      "icon": "CircleGauge"
+    },
+    "server": "./server.js",
+    "skills": [],
+    "app": "./app.tsx"
+  }
+}

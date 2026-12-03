@@ -1,5 +1,18 @@
 # Third-party provenance
 
+## Square Tab Close
+
+- Author of the original Tab Close Right styling: Nikolai Berezovskii (`brzvsk`).
+- Source: [Tab Close Right](https://github.com/brzvsk/bb-plugins/tree/main/plugins/tab-close-right).
+- Revision: `32b57847b62656314908255c22657f07e67a35a5`, tag `tab-close-right/v0.1.0`.
+- Adapted source: `plugins/tab-close-right/app.tsx` from the already installed plugin.
+- License: MIT; upstream notice retained in
+  [plugins/bb-plugin-square-tab-close/LICENSE](plugins/bb-plugin-square-tab-close/LICENSE).
+
+The adaptation adds explicit square dimensions, equal padding, centered icons, cleanup on abort,
+selectors scoped to tab markers, a larger square touch target, and behavioral/layout verification.
+No upstream package dependencies or generated bundles are copied.
+
 ## Style Skills
 
 - Author: Vyacheslav Startsev.

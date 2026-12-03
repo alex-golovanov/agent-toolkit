@@ -6,6 +6,26 @@
     {
       "name": "bb-plugin-auto-compact",
       "source": "./plugins/bb-plugin-auto-compact"
+    },
+    {
+      "name": "bb-plugin-square-tab-close",
+      "source": "./plugins/bb-plugin-square-tab-close"
+    },
+    {
+      "name": "bb-plugin-project-roadmap",
+      "source": "./plugins/bb-plugin-project-roadmap"
+    },
+    {
+      "name": "bb-plugin-approval-requests",
+      "source": "./plugins/bb-plugin-approval-requests"
+    },
+    {
+      "name": "bb-plugin-restart-preview",
+      "source": "./plugins/bb-plugin-restart-preview"
+    },
+    {
+      "name": "bb-plugin-qwen-usage",
+      "source": "./plugins/bb-plugin-qwen-usage"
     }
   ]
 }

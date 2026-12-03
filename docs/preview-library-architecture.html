@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Preview library · live architecture</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fafafa;
+        --surface: #fff;
+        --ink: #202124;
+        --muted: #55595e;
+        --border: #e9e9e7;
+        --soft: #f4f4f3;
+        --accent: #785000;
+        --highlight: #f7c543;
+        --proposed: #7137a0;
+        --proposed-bg: #f2e9f8;
+        --confirmed: #196734;
+        --confirmed-bg: #e7f3e9;
+        font:
+          400 16px/1.55 "Instrument Sans",
+          "Helvetica Neue",
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10141c;
+          --surface: #1b202a;
+          --ink: #eeece5;
+          --muted: #bfbdb6;
+          --border: #40434a;
+          --soft: #252932;
+          --accent: #e6b450;
+          --highlight: #e6b450;
+          --proposed: #d0a1ff;
+          --proposed-bg: #362941;
+          --confirmed: #a0dc92;
+          --confirmed-bg: #203522;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 1180px;
+        margin: auto;
+        padding: 48px 28px 96px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Bricolage Grotesque", "Helvetica Neue", sans-serif;
+        letter-spacing: -0.025em;
+        line-height: 1.13;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(36px, 4.4vw, 50px);
+        max-width: 17ch;
+      }
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      p {
+        margin: 0;
+      }
+      .eyebrow,
+      .label,
+      .tag {
+        font:
+          600 11px/1.5 "JetBrains Mono",
+          Menlo,
+          monospace;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .eyebrow {
+        color: var(--accent);
+        margin-bottom: 14px;
+      }
+      .intro {
+        max-width: 70ch;
+      }
+      .dek {
+        font-size: 17px;
+        color: var(--muted);
+        margin-top: 18px;
+      }
+      .section {
+        margin-top: 72px;
+      }
+      .section-head {
+        max-width: 70ch;
+        margin-bottom: 24px;
+      }
+      .section-head p {
+        color: var(--muted);
+        margin-top: 12px;
+      }
+      .canvas {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: 1fr 26px 1fr 26px 1.12fr 26px 1.12fr 26px 0.9fr;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .arrow {
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 24px;
+      }
+      .node {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        padding: 18px;
+        min-width: 0;
+      }
+      .node.emphasis {
+        border-left: 3px solid var(--proposed);
+      }
+      .node.serve {
+        border-left: 3px solid var(--confirmed);
+      }
+      .node .label {
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .node.emphasis .label {
+        color: var(--proposed);
+      }
+      .node.serve .label {
+        color: var(--confirmed);
+      }
+      .node h3 {
+        margin-bottom: 9px;
+      }
+      .node p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .source-list {
+        display: grid;
+        gap: 8px;
+      }
+      .source-item {
+        background: var(--soft);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+      .flow-note {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 20px;
+      }
+      .paths {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+      .path {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--soft);
+        padding: 15px 17px;
+      }
+      .path strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      .path code {
+        font:
+          500 12px/1.5 "JetBrains Mono",
+          Menlo,
+          monospace;
+        word-break: break-word;
+        color: var(--accent);
+      }
+      .path p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .summary {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .summary .tag {
+        display: inline-block;
+        color: var(--proposed);
+        background: var(--proposed-bg);
+        border-radius: 4px;
+        padding: 3px 6px;
+        margin-bottom: 12px;
+      }
+      .summary h3 {
+        margin-bottom: 8px;
+      }
+      .summary p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .footer {
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 76px;
+        padding-top: 18px;
+      }
+      .status {
+        display: inline-block;
+        color: var(--confirmed);
+        background: var(--confirmed-bg);
+        font:
+          600 11px/1.5 "JetBrains Mono",
+          Menlo,
+          monospace;
+        padding: 4px 7px;
+        border-radius: 4px;
+        margin-bottom: 18px;
+      }
+      @media (max-width: 900px) {
+        .flow {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .arrow {
+          transform: rotate(90deg);
+          height: 30px;
+        }
+        .paths,
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 32px 16px 70px;
+        }
+        .canvas {
+          padding: 18px;
+        }
+        .section {
+          margin-top: 56px;
+        }
+        h2 {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <div class="eyebrow">Live architecture · 9 November 2026</div>
+        <div class="status">Running locally</div>
+        <h1>One preview library, independent of the harness</h1>
+        <p class="dek">
+          BB, Codex Harness, or a manual workflow publish through the same small command. A macOS
+          service serves durable snapshots from a fixed folder and port. Closing a chat has no
+          effect on the preview URL.
+        </p>
+      </header>
+
+      <section class="section" aria-labelledby="diagram-title">
+        <div class="section-head">
+          <h2 id="diagram-title">How a document reaches the browser</h2>
+          <p>
+            The publisher is the only shared interface. The server reads published files; it does
+            not depend on a thread, terminal, or worktree staying open.
+          </p>
+        </div>
+        <div class="canvas">
+          <div
+            class="flow"
+            role="img"
+            aria-label="BB, Codex Harness, or manual export supplies a document to a shared publisher. The publisher copies an immutable version into a preview library. A macOS LaunchAgent keeps Caddy serving the library on one fixed local port. The browser opens stable latest and versioned URLs."
+          >
+            <div class="node">
+              <div class="label">01 · producers</div>
+              <h3>Any harness</h3>
+              <div class="source-list">
+                <div class="source-item">BB</div>
+                <div class="source-item">Codex Harness</div>
+                <div class="source-item">Manual export</div>
+              </div>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node emphasis">
+              <div class="label">02 · common interface</div>
+              <h3>Publish command</h3>
+              <p>
+                Accepts a project name, document name, and HTML file. Validates it, copies it to
+                permanent storage, and updates “latest.”
+              </p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node emphasis">
+              <div class="label">03 · durable files</div>
+              <h3>Preview library</h3>
+              <p>
+                Versioned, self-contained HTML snapshots under
+                <code>~/Projects/preview-library</code>. Old versions remain available even after a
+                worktree is removed.
+              </p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node serve">
+              <div class="label">04 · independent service</div>
+              <h3>LaunchAgent + Caddy</h3>
+              <p>
+                One existing Caddy binary, one fixed loopback port. macOS starts it at login and
+                restarts it after a crash.
+              </p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node">
+              <div class="label">05 · viewing</div>
+              <h3>Browser</h3>
+              <p>Opens a stable local URL; old version links still resolve.</p>
+            </div>
+          </div>
+          <p class="flow-note">
+            The local service works while this Mac is awake and logged in; access when the Mac is
+            off would need separate hosting.
+          </p>
+          <div class="paths">
+            <div class="path">
+              <strong>Current document</strong
+              ><code>http://127.0.0.1:8788/p/project/document/latest/</code>
+              <p>Stable link. A small revision check reloads an open page after publication.</p>
+            </div>
+            <div class="path">
+              <strong>Archived revision</strong
+              ><code>http://127.0.0.1:8788/p/project/document/v/2026-11-09-01/</code>
+              <p>Immutable link for a result you want to revisit exactly as delivered.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="decision-title">
+        <div class="section-head">
+          <h2 id="decision-title">Why this arrangement</h2>
+          <p>
+            The server is a small operating-system service; the harnesses only create and publish
+            documents.
+          </p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary">
+            <span class="tag">Independent</span>
+            <h3>Session expiry stops mattering</h3>
+            <p>
+              No BB terminal or Codex session owns the serving process. A stable port and folder
+              keep old links predictable.
+            </p>
+          </div>
+          <div class="summary">
+            <span class="tag">Preserved</span>
+            <h3>Old results remain</h3>
+            <p>
+              Publishing creates a versioned snapshot. “Latest” moves forward, while existing
+              version URLs retain their content.
+            </p>
+          </div>
+          <div class="summary">
+            <span class="tag">Expandable</span>
+            <h3>Remote access stays separate</h3>
+            <p>
+              A later authenticated tunnel or hosted mirror could expose the same library without
+              changing how either harness publishes.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer class="footer">
+        The local service, publisher, and shared skill were installed and verified on this Mac. The
+        service is available while the Mac is awake and logged in.
+      </footer>
+    </main>
+  </body>
+</html>

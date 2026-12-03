@@ -1,0 +1,26 @@
+{
+  "name": "bb-plugin-approval-requests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One-click, request-specific approvals in BB threads.",
+  "license": "MIT",
+  "engines": {
+    "bb": ">=0.50.1",
+    "bbPluginSdk": ">=0.6.157 <0.7.0"
+  },
+  "scripts": {
+    "build": "bb plugin build .",
+    "test": "bun test"
+  },
+  "bb": {
+    "name": "Approval Requests",
+    "description": "Review an action in the thread and approve or deny it in one click.",
+    "branding": {
+      "icon": "CircleCheck"
+    },
+    "server": "./server.js",
+    "app": "./app.tsx",
+    "skills": []
+  }
+}
