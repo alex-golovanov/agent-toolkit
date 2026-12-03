@@ -12,7 +12,6 @@ import shutil
 import tempfile
 from pathlib import Path
 
-
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 DEFAULT_PORT = 8788
 DEFAULT_ROOT = Path.home() / "Projects" / "preview-library"
@@ -116,7 +115,7 @@ def publish(
     versions.mkdir(parents=True, exist_ok=True)
     staging_root = root / ".staging"
     staging_root.mkdir(parents=True, exist_ok=True)
-    revision = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    revision = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
     revision += "-" + secrets.token_hex(3)
     stage = Path(tempfile.mkdtemp(prefix="publish-", dir=staging_root))
     final = versions / revision

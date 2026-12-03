@@ -9,7 +9,6 @@ import plistlib
 import shutil
 from pathlib import Path
 
-
 DEFAULT_ROOT = Path.home() / "Projects" / "preview-library"
 DEFAULT_PORT = 8788
 LABEL = "local.preview-library"
