@@ -2,12 +2,13 @@ import { experimental_Icon as Icon, useComposer } from "@get-bb/plugin-sdk/app";
 import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { emojis } from "./emoji-catalog.js";
+import { emojiCategories } from "./emoji-catalog.js";
 import "./emoji-picker.css";
 
 const pickerId = "emoji-picker";
 const icon = "restart-preview/smile";
 const columns = 8;
+const allEmojis = emojiCategories.flatMap(({ emojis }) => emojis);
 const promptboxSelector = "[data-promptbox]";
 const editorSelector = "[data-promptbox-editor-content] [contenteditable]";
 const pickerSelector = "[data-restart-preview-emoji-picker]";
@@ -50,13 +51,23 @@ function EmojiPicker() {
   const picker = useRef(null);
   const searchField = useRef(null);
   const buttons = useRef([]);
+  const grid = useRef(null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(emojiCategories[0]);
   const [active, setActive] = useState(0);
-  const terms = query.toLowerCase().trim().split(/\s+/);
-  const results = emojis.filter((entry) => {
-    const searchable = entry.join(" ").toLowerCase();
-    return terms.every((term) => searchable.includes(term));
-  });
+  const search = query.toLowerCase().trim();
+  const terms = search.split(/\s+/);
+  const results = search
+    ? allEmojis.filter((entry) => {
+        const searchable = entry.join(" ").toLowerCase();
+        return terms.every((term) => searchable.includes(term));
+      })
+    : category.emojis;
+
+  function resetResults() {
+    setActive(0);
+    if (grid.current) grid.current.scrollTop = 0;
+  }
 
   useEffect(() => {
     const popup = picker.current?.closest("[data-promptbox-typeahead-menu]");
@@ -164,13 +175,39 @@ function EmojiPicker() {
         value={query}
         onChange={(event) => {
           setQuery(event.currentTarget.value);
-          setActive(0);
+          resetResults();
         }}
         onKeyDown={handleSearchKey}
         className="mb-2 h-8 w-full rounded-md border border-border bg-background px-2 text-base outline-none focus-visible:border-ring md:text-sm"
       />
+      <div
+        role="group"
+        aria-label="Emoji categories"
+        className="mb-2 flex flex-wrap gap-0.5 border-b border-border pb-1.5"
+      >
+        {emojiCategories.map((group) => (
+          <button
+            key={group.name}
+            type="button"
+            aria-pressed={!search && group === category}
+            className="min-h-7 cursor-pointer rounded-md px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground hover:bg-state-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring aria-pressed:bg-state-active aria-pressed:text-foreground max-md:pointer-coarse:min-h-9"
+            onClick={() => {
+              setCategory(group);
+              setQuery("");
+              resetResults();
+            }}
+          >
+            {group.name}
+          </button>
+        ))}
+      </div>
       {results.length ? (
-        <div className="grid max-h-[min(13rem,40dvh)] grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain p-0.5">
+        <div
+          ref={grid}
+          role="group"
+          aria-label={search ? "Emoji search results" : category.name}
+          className="grid max-h-[min(13rem,40dvh)] grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain p-0.5"
+        >
           {results.map(([glyph, name], index) => (
             <button
               key={glyph}

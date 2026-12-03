@@ -86,7 +86,8 @@ function renderPickerRoot(target) {
 }
 
 function renderPicker(target) {
-  return renderPickerRoot(target).props.children;
+  const [, search, categories, results] = renderPickerRoot(target).props.children;
+  return { search, categories, results };
 }
 
 function pickerControl() {
@@ -201,9 +202,9 @@ describe("Insert emoji", () => {
   test("searches by name or keywords and inserts into the picker’s own draft", () => {
     const first = draftComposer();
     const second = draftComposer();
-    const [, search] = renderPicker(first);
+    const { search } = renderPicker(first);
     search.props.onChange({ currentTarget: { value: "  RoCkEt launch  " } });
-    const [, , results] = renderPicker(first);
+    const { results } = renderPicker(first);
     expect(results.props.children.map((button) => button.props["aria-label"])).toEqual(["Rocket"]);
 
     renderPicker(second);
@@ -214,20 +215,61 @@ describe("Insert emoji", () => {
     expect(second.insert).not.toHaveBeenCalled();
   });
 
-  test("puts feelings and everyday gestures first and the octopus last", () => {
+  test("opens Feelings and separates hugs, gestures, cameras, and animals", () => {
     const target = draftComposer();
-    const [, search, grid] = renderPicker(target);
-    const glyphs = grid.props.children.map((button) => button.props.children);
+    const { categories, search, results: feelings } = renderPicker(target);
+    const buttons = categories.props.children;
+    expect(buttons.map((button) => button.props.children)).toEqual([
+      "Feelings",
+      "Gestures",
+      "Symbols",
+      "Objects",
+      "Animals",
+    ]);
+    expect(buttons[0].props["aria-pressed"]).toBe(true);
+    expect(feelings.props["aria-label"]).toBe("Feelings");
+    const glyphs = feelings.props.children.map((button) => button.props.children);
     expect(glyphs.slice(0, 8)).toContain("😡");
     expect(glyphs.slice(0, 8)).toContain("😠");
-    expect(glyphs.slice(0, 8)).toContain("🤦");
-    expect(glyphs.slice(0, 16)).toContain("👎");
-    expect(glyphs.slice(0, 16)).toContain("🤝");
-    expect(glyphs.slice(0, 32)).not.toContain("🦈");
-    expect(glyphs.at(-1)).toBe("🐙");
+    expect(glyphs.slice(0, 16)).toContain("🫂");
+    expect(glyphs).not.toContain("📷");
+    expect(glyphs).not.toContain("🐙");
+
+    buttons[1].props.onClick();
+    const { categories: current, results: gestures } = renderPicker(target);
+    expect(current.props.children[1].props["aria-pressed"]).toBe(true);
+    expect(gestures.props.children.slice(0, 8).map((button) => button.props.children)).toContain(
+      "👎",
+    );
+    expect(gestures.props.children.slice(0, 8).map((button) => button.props.children)).toContain(
+      "🤝",
+    );
+
+    search.props.onChange({ currentTarget: { value: "camera" } });
+    const { results: matches } = renderPicker(target);
+    expect(matches.props["aria-label"]).toBe("Emoji search results");
+    expect(matches.props.children.map((button) => button.props.children)).toEqual(["📷"]);
+
+    buttons[3].props.onClick();
+    const { search: cleared, results: objects } = renderPicker(target);
+    expect(cleared.props.value).toBe("");
+    const camera = objects.props.children.find((button) => button.props["aria-label"] === "Camera");
+    expect(camera.props.children).toBe("📷");
+    expect(objects.props.children.map((button) => button.props.children)).not.toContain("🫂");
+
+    buttons[4].props.onClick();
+    const { results: animals } = renderPicker(target);
+    expect(animals.props.children.at(-1).props.children).toBe("🐙");
+    expect(target.insert).not.toHaveBeenCalled();
+    expect(target.experimental_closePopup).not.toHaveBeenCalled();
+  });
+
+  test("searches all categories including feelings and animals", () => {
+    const target = draftComposer();
+    const { search } = renderPicker(target);
 
     search.props.onChange({ currentTarget: { value: "angry" } });
-    const [, , anger] = renderPicker(target);
+    const { results: anger } = renderPicker(target);
     expect(anger.props.children.map((button) => button.props.children)).toEqual([
       "😡",
       "😠",
@@ -236,18 +278,18 @@ describe("Insert emoji", () => {
     ]);
 
     search.props.onChange({ currentTarget: { value: "octopus" } });
-    const [, , octopus] = renderPicker(target);
+    const { results: octopus } = renderPicker(target);
     expect(octopus.props.children.map((button) => button.props.children)).toEqual(["🐙"]);
   });
 
   test("searches for facepalms and unusual emoji", () => {
     const target = draftComposer();
-    const [, search, grid] = renderPicker(target);
+    const { search, results: grid } = renderPicker(target);
     const glyphs = grid.props.children.map((button) => button.props.children);
     expect(new Set(glyphs).size).toBe(glyphs.length);
 
     search.props.onChange({ currentTarget: { value: "face palms" } });
-    const [, , facepalms] = renderPicker(target);
+    const { results: facepalms } = renderPicker(target);
     expect(facepalms.props.children.map((button) => button.props.children)).toEqual([
       "🤦",
       "🤦‍♀️",
@@ -260,20 +302,20 @@ describe("Insert emoji", () => {
     ]);
 
     search.props.onChange({ currentTarget: { value: "sharks" } });
-    const [, , sharks] = renderPicker(target);
+    const { results: sharks } = renderPicker(target);
     expect(sharks.props.children.map((button) => button.props.children)).toEqual(["🦈"]);
     sharks.props.children[0].props.onClick({ currentTarget: pickerControl() });
     expect(target.insert.mock.calls).toEqual([["🦈"]]);
     expect(target.experimental_closePopup).not.toHaveBeenCalled();
 
     search.props.onChange({ currentTarget: { value: "disco ball" } });
-    const [, , disco] = renderPicker(target);
+    const { results: disco } = renderPicker(target);
     expect(disco.props.children.map((button) => button.props.children)).toEqual(["🪩"]);
   });
 
   test("inserts multiple emoji in order and keeps the picker open", () => {
     const target = draftComposer();
-    const [, , results] = renderPicker(target);
+    const { results } = renderPicker(target);
     const [first, second] = results.props.children;
     const firstControl = pickerControl();
     const secondControl = pickerControl();
@@ -295,7 +337,7 @@ describe("Insert emoji", () => {
   test("blocks BB's editor focus dismissal only during picker insertion", () => {
     const target = draftComposer();
     const root = renderPickerRoot(target);
-    const [, , results] = root.props.children;
+    const [, , , results] = root.props.children;
     const control = pickerControl();
     const search = pickerControl();
     root.props.ref.current = { contains: (element) => element === search };
@@ -363,7 +405,7 @@ describe("Insert emoji", () => {
 
   test("dismisses on Enter without inserting an emoji or submitting the draft", () => {
     const target = draftComposer();
-    const [, search] = renderPicker(target);
+    const { search } = renderPicker(target);
     search.props.onChange({ currentTarget: { value: "thumb up" } });
     const picker = renderPickerRoot(target);
     const stopPropagation = mock();
@@ -384,7 +426,7 @@ describe("Insert emoji", () => {
   });
 
   test("supports moving focus from search into the emoji grid and across a row", () => {
-    const [, search, results] = renderPicker(draftComposer());
+    const { search, results } = renderPicker(draftComposer());
     const [first, second] = results.props.children;
     const focusFirst = mock();
     const focusSecond = mock();
@@ -402,10 +444,10 @@ describe("Insert emoji", () => {
 
   test("shows an empty result and still dismisses on Enter", () => {
     const target = draftComposer();
-    const [, search] = renderPicker(target);
+    const { search } = renderPicker(target);
     search.props.onChange({ currentTarget: { value: "xyz987" } });
     const picker = renderPickerRoot(target);
-    const [, , empty] = picker.props.children;
+    const [, , , empty] = picker.props.children;
     expect(empty.props.role).toBe("status");
     expect(empty.props.children).toBe("No matching emoji");
     picker.props.onKeyDownCapture({

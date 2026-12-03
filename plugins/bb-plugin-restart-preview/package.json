@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-restart-preview",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Restart a project preview or insert emoji into a BB composer draft.",
