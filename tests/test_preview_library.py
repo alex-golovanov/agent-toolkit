@@ -4,11 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
-SCRIPT = (
-    Path(__file__).resolve().parents[1]
-    / "skills/preview-library/scripts/preview_library.py"
-)
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/preview-library/scripts/preview_library.py"
 spec = importlib.util.spec_from_file_location("preview_library", SCRIPT)
 preview_library = importlib.util.module_from_spec(spec)
 if SCRIPT.exists():
@@ -85,7 +81,9 @@ class PreviewLibraryTests(unittest.TestCase):
         original = "<html><body><h1>Ready</h1></body></html>"
         source.write_text(original, encoding="utf-8")
         result = preview_library.publish(source, "project", "diagram", self.root, 8788)
-        published = (self.root / "public/p/project/diagram/v" / result["revision"] / "index.html").read_text()
+        published = (
+            self.root / "public/p/project/diagram/v" / result["revision"] / "index.html"
+        ).read_text()
         self.assertEqual(source.read_text(encoding="utf-8"), original)
         self.assertIn("current.json", published)
         self.assertIn("latest", published)
@@ -96,7 +94,9 @@ class PreviewLibraryTests(unittest.TestCase):
         source = self.base / "fragment.html"
         source.write_text("<h1>Fragment</h1>", encoding="utf-8")
         result = preview_library.publish(source, "project", "fragment", self.root, 8788)
-        published = (self.root / "public/p/project/fragment/v" / result["revision"] / "index.html").read_text()
+        published = (
+            self.root / "public/p/project/fragment/v" / result["revision"] / "index.html"
+        ).read_text()
         self.assertIn("<h1>Fragment</h1>", published)
         self.assertIn("current.json", published)
 

@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/preview-library/scripts/setup_service.py"
 spec = importlib.util.spec_from_file_location("setup_service", SCRIPT)
 setup_service = importlib.util.module_from_spec(spec)
