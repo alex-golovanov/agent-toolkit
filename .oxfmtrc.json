@@ -3,6 +3,12 @@
   "printWidth": 100,
   "tabWidth": 2,
   "sortPackageJson": false,
+  "overrides": [
+    {
+      "files": ["**/SKILL.md"],
+      "options": { "embeddedLanguageFormatting": "off" }
+    }
+  ],
   "ignorePatterns": [
     "node_modules/",
     ".venv/",
