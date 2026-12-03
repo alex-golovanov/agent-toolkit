@@ -214,12 +214,36 @@ describe("Insert emoji", () => {
     expect(second.insert).not.toHaveBeenCalled();
   });
 
-  test("browses new favorites and searches for facepalms and unusual emoji", () => {
+  test("puts feelings and everyday gestures first and the octopus last", () => {
     const target = draftComposer();
     const [, search, grid] = renderPicker(target);
     const glyphs = grid.props.children.map((button) => button.props.children);
-    expect(glyphs.slice(0, 32)).toContain("🤦");
-    expect(glyphs.slice(0, 32)).toContain("🦈");
+    expect(glyphs.slice(0, 8)).toContain("😡");
+    expect(glyphs.slice(0, 8)).toContain("😠");
+    expect(glyphs.slice(0, 8)).toContain("🤦");
+    expect(glyphs.slice(0, 16)).toContain("👎");
+    expect(glyphs.slice(0, 16)).toContain("🤝");
+    expect(glyphs.slice(0, 32)).not.toContain("🦈");
+    expect(glyphs.at(-1)).toBe("🐙");
+
+    search.props.onChange({ currentTarget: { value: "angry" } });
+    const [, , anger] = renderPicker(target);
+    expect(anger.props.children.map((button) => button.props.children)).toEqual([
+      "😡",
+      "😠",
+      "😤",
+      "🤬",
+    ]);
+
+    search.props.onChange({ currentTarget: { value: "octopus" } });
+    const [, , octopus] = renderPicker(target);
+    expect(octopus.props.children.map((button) => button.props.children)).toEqual(["🐙"]);
+  });
+
+  test("searches for facepalms and unusual emoji", () => {
+    const target = draftComposer();
+    const [, search, grid] = renderPicker(target);
+    const glyphs = grid.props.children.map((button) => button.props.children);
     expect(new Set(glyphs).size).toBe(glyphs.length);
 
     search.props.onChange({ currentTarget: { value: "face palms" } });
