@@ -7,7 +7,13 @@
   "globs": ["**/*.md"],
   "overrides": [
     {
-      "filter": ["plugins/bb-plugin-auto-compact/PLUGIN_OVERVIEW.md"],
+      "filter": [
+        "plugins/bb-plugin-auto-compact/PLUGIN_OVERVIEW.md",
+        // Verbatim prompts start with a code fence for direct copying.
+        "skills/sketch-led-images/references/composition-sketch-system-v1.md",
+        "skills/sketch-led-images/references/composition-sketch-trace-v1.md",
+        "skills/trace/references/trace-v1.md",
+      ],
       "config": { "MD041": false },
       "combine": "merge",
     },

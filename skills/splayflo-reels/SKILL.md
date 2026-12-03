@@ -1,9 +1,6 @@
 ---
 name: splayflo-reels
-description:
-  Maintain SplayFlo's Reels catalog, source records and retained media after creating or revising
-  reel content in a Codex or BB session. Use for SplayFlo Reels content updates and catalog
-  refreshes, not unrelated video projects.
+description: Maintain SplayFlo's Reels catalog, source records and retained media after creating or revising reel content in a Codex or BB session. Use for SplayFlo Reels content updates and catalog refreshes, not unrelated video projects.
 ---
 
 # SplayFlo Reels
